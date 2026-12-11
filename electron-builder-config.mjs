@@ -15,8 +15,8 @@ const buildDirPath = path.join(root, 'dist_electron', 'build');
 const packageDirPath = path.join(root, 'dist_electron', 'bundled');
 
 const frappeBooksConfig = {
-  productName: 'Frappe Books',
-  appId: 'io.frappe.books',
+  productName: 'Kadai360',
+  appId: 'com.kadai360.app',
   artifactName: '${productName}-v${version}-${os}-${arch}.${ext}',
   asarUnpack: '**/*.node',
   extraResources: [
@@ -43,14 +43,16 @@ const frappeBooksConfig = {
     darkModeSupport: false,
     entitlements: 'build/entitlements.mac.plist',
     entitlementsInherit: 'build/entitlements.mac.plist',
-    publish: ['github'],
+    // No update server yet: Kadai360 does not take the original project's releases.
+    publish: null,
   },
   win: {
-    publisherName: 'Frappe Technologies Pvt. Ltd.',
+    publisherName: 'Yogeshwaran M',
     artifactName: '${productName}-v${version}-windows-${arch}.${ext}',
     signDlls: true,
     icon: 'build/icon.ico',
-    publish: ['github'],
+    // No update server yet: Kadai360 does not take the original project's releases.
+    publish: null,
     target: [
       {
         target: 'nsis',
@@ -68,13 +70,15 @@ const frappeBooksConfig = {
     allowToChangeInstallationDirectory: true,
     installerIcon: 'build/installericon.ico',
     uninstallerIcon: 'build/uninstallericon.ico',
-    publish: ['github'],
+    // No update server yet: Kadai360 does not take the original project's releases.
+    publish: null,
   },
   linux: {
     icon: 'build/icons',
     artifactName: '${productName}-v${version}-linux-${arch}.${ext}',
     category: 'Finance',
-    publish: ['github'],
+    // No update server yet: Kadai360 does not take the original project's releases.
+    publish: null,
     target: [
       {
         target: 'deb',

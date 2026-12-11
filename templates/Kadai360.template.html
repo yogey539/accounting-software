@@ -1,0 +1,164 @@
+<main class="bg-white h-full text-gray-900" :style="{ 'font-family': print.font }">
+  <!-- Top colour band -->
+  <div class="h-3" :style="{ backgroundColor: print.color }"></div>
+
+  <!-- Header: company on the left, bill title on the right -->
+  <header class="px-12 pt-10 pb-6 flex justify-between items-start">
+    <section class="flex items-center">
+      <img
+        v-if="print.displayLogo"
+        class="h-14 max-w-32 object-contain mr-4"
+        :src="print.logo"
+      />
+      <div>
+        <p class="font-bold text-2xl" :style="{ color: print.color }">
+          {{ print.companyName }}
+        </p>
+        <p class="text-sm text-gray-700" v-if="print.address">
+          {{ print.links.address.addressDisplay }}
+        </p>
+        <p class="text-sm text-gray-700" v-if="print.gstin">
+          GSTIN: {{ print.gstin }}
+        </p>
+        <p class="text-sm text-gray-700" v-if="print.phone">
+          {{ print.phone }}
+        </p>
+      </div>
+    </section>
+
+    <section class="text-right">
+      <p
+        class="text-3xl font-bold uppercase tracking-wide"
+        :style="{ color: print.color }"
+      >
+        {{ doc.entryLabel }}
+      </p>
+      <p class="text-lg font-semibold mt-1">{{ doc.name }}</p>
+      <p class="text-gray-700">{{ doc.date }} {{ doc?.time }}</p>
+    </section>
+  </header>
+
+  <!-- Bill to -->
+  <section class="mx-12 p-4 rounded-xl border border-gray-200" v-if="doc.party">
+    <p class="text-xs uppercase tracking-wide text-gray-600 font-semibold">
+      {{ doc.entryType.startsWith('Sales') ? t`Customer` : t`Supplier` }}
+    </p>
+    <p class="text-lg font-semibold mt-1">{{ doc.party }}</p>
+    <p class="text-gray-700" v-if="doc.links.party.address">
+      {{ doc.links.party.links.address.addressDisplay }}
+    </p>
+    <p class="text-gray-700" v-if="doc.links.party.phone">
+      {{ doc.links.party.phone }}
+    </p>
+    <p class="text-gray-700" v-if="doc.links.party.gstin">
+      GSTIN: {{ doc.links.party.gstin }}
+    </p>
+  </section>
+
+  <!-- Items table -->
+  <section class="mx-12 mt-6 rounded-xl border border-gray-200 overflow-hidden">
+    <div
+      class="flex px-4 py-3 font-semibold text-white"
+      :style="{ backgroundColor: print.color }"
+    >
+      <div class="w-1/12">#</div>
+      <div class="w-4/12">{{ t`Item` }}</div>
+      <div class="w-3/12" v-if="doc.description">{{ t`Description` }}</div>
+      <div class="w-2/12 text-right" v-if="doc.showHSN">{{ t`HSN/SAC` }}</div>
+      <div class="w-2/12 text-right">{{ t`Qty` }}</div>
+      <div class="w-2/12 text-right">{{ t`Rate` }}</div>
+      <div class="w-3/12 text-right">{{ t`Amount` }}</div>
+    </div>
+
+    <div
+      class="flex px-4 py-3 border-t border-gray-100"
+      :class="i % 2 ? 'bg-gray-50' : ''"
+      v-for="(row, i) in doc.items"
+      :key="row.name"
+    >
+      <div class="w-1/12 text-gray-600">{{ i + 1 }}</div>
+      <div class="w-4/12 font-medium">{{ row.item }}</div>
+      <div class="w-3/12 text-gray-700" v-if="doc.description">
+        {{ row.description }}
+      </div>
+      <div class="w-2/12 text-right" v-if="doc.showHSN">{{ row.hsnCode }}</div>
+      <div class="w-2/12 text-right">
+        <span v-if="row.transferUnit">{{ row.transferUnit }} </span>{{ row.qty }}
+      </div>
+      <div class="w-2/12 text-right">{{ row.rate }}</div>
+      <div class="w-3/12 text-right font-medium">{{ row.amount }}</div>
+    </div>
+  </section>
+
+  <!-- Totals -->
+  <footer class="px-12 py-8">
+    <section class="flex justify-end">
+      <div class="w-5/12">
+        <div class="flex justify-between py-1">
+          <p class="text-gray-700">{{ t`Subtotal` }}</p>
+          <p>{{ doc.netTotal }}</p>
+        </div>
+        <div
+          class="flex justify-between py-1"
+          v-if="doc.totalDiscount && !doc.discountAfterTax"
+        >
+          <p class="text-gray-700">{{ t`Discount` }}</p>
+          <p>- {{ doc.totalDiscount }}</p>
+        </div>
+        <div
+          class="flex justify-between py-1"
+          v-for="tax in doc.taxes"
+          :key="tax.name"
+        >
+          <p class="text-gray-700">{{ tax.account }}</p>
+          <p>{{ tax.amount }}</p>
+        </div>
+        <div
+          class="flex justify-between py-1"
+          v-if="doc.totalDiscount && doc.discountAfterTax"
+        >
+          <p class="text-gray-700">{{ t`Discount` }}</p>
+          <p>- {{ doc.totalDiscount }}</p>
+        </div>
+        <div
+          class="flex justify-between items-center mt-2 px-4 py-3 rounded-xl text-white"
+          :style="{ backgroundColor: print.color }"
+        >
+          <p class="font-semibold">{{ t`Grand Total` }}</p>
+          <p class="text-2xl font-bold">{{ doc.grandTotal }}</p>
+        </div>
+      </div>
+    </section>
+
+    <div v-if="print.amountInWords" class="mt-6 text-right">
+      <span class="font-semibold">{{ t`Grand Total In Words` }}:</span>
+      {{ doc.grandTotalInWords }}
+    </div>
+
+    <section class="mt-8" v-if="doc.terms">
+      <h3 class="font-semibold">{{ t`Notes` }}</h3>
+      <p class="mt-2 whitespace-pre-line text-gray-800">{{ doc.terms }}</p>
+    </section>
+
+    <section
+      class="mt-8"
+      v-if="print.displaytermsandconditions && print.termsAndConditions"
+    >
+      <h3 class="font-semibold">{{ t`Terms and Conditions` }}</h3>
+      <p class="mt-2 whitespace-pre-line text-gray-800">
+        {{ print.termsAndConditions }}
+      </p>
+    </section>
+
+    <!-- Signature and thanks -->
+    <section class="mt-16 flex justify-between items-end">
+      <p class="text-lg font-semibold" :style="{ color: print.color }">
+        {{ t`Thank you for your business!` }}
+      </p>
+      <div class="text-center">
+        <div class="w-48 border-t border-gray-400"></div>
+        <p class="text-sm text-gray-700 mt-1">{{ t`Authorised Signature` }}</p>
+      </div>
+    </section>
+  </footer>
+</main>

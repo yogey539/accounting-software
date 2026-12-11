@@ -1,5 +1,5 @@
 <template>
-  <div class="overflow-hidden flex flex-col h-full">
+  <div class="overflow-hidden flex flex-col flex-1 min-h-0">
     <!-- Report Outer Container -->
     <div v-if="dataSlice.length" class="overflow-hidden">
       <!--Title Row -->
@@ -10,8 +10,11 @@
           overflow-x-hidden
           flex
           items-center
-          dark:text-gray-25
-          border-b
+          bg-blue-50
+          text-blue-900
+          font-semibold
+          dark:bg-gray-890 dark:text-gray-25
+          border-b border-blue-200
           dark:border-gray-800
           px-4
         "
@@ -52,9 +55,9 @@
               minWidth: `calc(var(--w-desk) - var(--w-scrollbar))`,
             }"
             :class="[
-              r !== pageEnd - 1 ? 'border-b dark:border-gray-800' : '',
+              r !== pageEnd - 1 ? 'border-b border-gray-100 dark:border-gray-800' : '',
               row.isGroup
-                ? 'hover:bg-gray-50 dark:hover:bg-gray-890 cursor-pointer'
+                ? 'hover:bg-blue-50 dark:hover:bg-gray-890 cursor-pointer'
                 : '',
             ]"
             @click="() => onRowClick(row, r)"

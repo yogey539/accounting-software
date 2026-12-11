@@ -13,7 +13,7 @@
       "fieldname": "useFullWidth",
       "label": "Use Full Width",
       "fieldtype": "Check",
-      "default": false
+      "default": true
     }
   ]
 }

@@ -15,9 +15,8 @@ import { setLanguageMap } from './utils/language';
 // eslint-disable-next-line @typescript-eslint/no-floating-promises
 (async () => {
   const language = fyo.config.get('language') as string;
-  if (language) {
-    await setLanguageMap(language);
-  }
+  // Always load a map: English too has an everyday-words map (en.csv)
+  await setLanguageMap(language || undefined, true);
   fyo.store.language = language || 'English';
 
   registerIpcRendererListeners();
@@ -57,7 +56,13 @@ import { setLanguageMap } from './utils/language';
   });
 
   await fyo.telemetry.logOpened();
+  // Keep the start-up logo (from index.html) on screen while Vue takes over
+  // the page; App.vue fades it out.
+  const splash = document.getElementById('splash');
   app.mount('body');
+  if (splash) {
+    document.body.appendChild(splash);
+  }
 })();
 
 function setErrorHandlers(app: VueApp) {

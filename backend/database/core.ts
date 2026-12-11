@@ -1,3 +1,5 @@
+import type BetterSQLite3 from 'better-sqlite3';
+import { applyKey, getShopKey } from './cipher';
 import { getDbError, NotFoundError, ValueError } from 'fyo/utils/errors';
 import { knex, Knex } from 'knex';
 import {
@@ -93,8 +95,30 @@ export default class DatabaseCore extends DatabaseBase {
   }
 
   async connect() {
+    const password = getShopKey(this.dbPath);
+    if (password) {
+      // Unlock every connection before it is used (password lock).
+      this.connectionParams.pool = {
+        afterCreate(
+          conn: BetterSQLite3.Database,
+          done: (err: Error | null, conn: BetterSQLite3.Database) => void
+        ) {
+          try {
+            applyKey(conn, password);
+            done(null, conn);
+          } catch (err) {
+            done(err as Error, conn);
+          }
+        },
+      };
+    }
+
     this.knex = knex(this.connectionParams);
     await this.knex.raw('PRAGMA foreign_keys=ON');
+    if (this.dbPath !== ':memory:') {
+      // Crash-safe writes: a power cut can't leave a half-written change.
+      await this.knex.raw('PRAGMA journal_mode=WAL');
+    }
   }
 
   async close() {

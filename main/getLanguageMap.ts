@@ -51,11 +51,13 @@ function getMapFromCsv(csv: string): LanguageMap {
 }
 
 async function getContents(code: string) {
+  /**
+   * This fork ships its own translation files (e.g. Tamil), so a local
+   * file is always used as is and never replaced by the upstream one.
+   */
   let contents = await getContentsIfExists(code);
   if (contents.length === 0) {
     contents = (await fetchAndStoreFile(code)) || contents;
-  } else {
-    contents = (await getUpdatedContent(code, contents)) || contents;
   }
 
   if (!contents || contents.length === 0) {
@@ -111,23 +113,6 @@ async function fetchContentsFromRaw(code: string) {
   }
 
   return await res.text();
-}
-
-async function getUpdatedContent(code: string, contents: string) {
-  const { shouldUpdate, date } = await shouldUpdateFile(code, contents);
-  if (!shouldUpdate) {
-    return contents;
-  }
-
-  return await fetchAndStoreFile(code, date);
-}
-
-async function shouldUpdateFile(code: string, contents: string) {
-  const date = await getLastUpdated(code);
-  const oldDate = new Date(contents.split('\n')[0]);
-  const shouldUpdate = date > oldDate || +oldDate === VALENTINES_DAY;
-
-  return { shouldUpdate, date };
 }
 
 async function getLastUpdated(code: string): Promise<Date> {

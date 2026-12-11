@@ -131,3 +131,10 @@ export type GetStartedConfigItem = {
     action?: () => void;
   }[];
 };
+
+export type PasswordMode = 'unlock' | 'set' | 'change' | 'remove';
+export interface PasswordResult {
+  current: string;
+  next: string;
+  remember: boolean;
+}

@@ -1,6 +1,7 @@
 <template>
   <div
-    class="flex-1 flex justify-center items-center bg-gray-25 dark:bg-gray-900"
+    class="flex-1 flex justify-center items-center dark:bg-gray-900"
+    style="background: linear-gradient(160deg, #ecf0fb 0%, #dce3f6 100%)"
     :class="{
       'pointer-events-none': loadingDatabase,
       'window-drag': platform !== 'Windows',
@@ -9,20 +10,24 @@
     <div
       class="
         w-full w-form
-        shadow-lg
-        rounded-lg
-        border
+        shadow-xl
+        rounded-2xl
+        border border-blue-200
+        overflow-hidden
         dark:border-gray-800
         relative
         bg-white
         dark:bg-gray-875
       "
-      style="height: 700px"
+      style="height: 752px; max-height: 95vh"
     >
-      <!-- Welcome to Frappe Books -->
-      <div class="px-4 py-4">
-        <h1 class="text-2xl font-semibold select-none dark:text-gray-25">
-          {{ t`Welcome to Frappe Books` }}
+      <!-- Welcome to Kadai360 -->
+      <div class="px-6 py-6 flex flex-col items-center text-center bg-blue-50">
+        <AppLogo :size="64" class="mb-3" />
+        <h1
+          class="text-2xl font-bold text-blue-900 select-none dark:text-gray-25"
+        >
+          {{ t`Welcome to Kadai360` }}
         </h1>
         <p class="text-gray-600 dark:text-gray-400 text-base select-none">
           {{
@@ -126,7 +131,7 @@
             {{ t`Create Demo` }}
           </p>
           <p class="text-sm text-gray-600 dark:text-gray-400">
-            {{ t`Create a demo company to try out Frappe Books` }}
+            {{ t`Create a demo company to try out Kadai360` }}
           </p>
         </div>
       </div>
@@ -143,7 +148,7 @@
               ? ''
               : 'hover:bg-gray-50 dark:hover:bg-gray-890 cursor-pointer'
           "
-          :title="t`${file.companyName} stored at ${file.dbPath}`"
+          :title="t`Open ${file.companyName}`"
           @click="selectFile(file)"
         >
           <div
@@ -179,17 +184,6 @@
                 {{ formatDate(file.modified) }}
               </p>
             </div>
-            <p
-              class="
-                text-sm text-gray-600
-                dark:text-gray-400
-                overflow-x-auto
-                no-scrollbar
-                whitespace-nowrap
-              "
-            >
-              {{ truncate(file.dbPath) }}
-            </p>
           </div>
           <button
             class="
@@ -205,11 +199,64 @@
               hover:text-red-400
               dark:hover:text-red-200
             "
+            :title="t`Delete this shop (can be restored for 30 days)`"
+            :aria-label="t`Delete this shop`"
             @click.stop="() => deleteDb(i)"
           >
             <feather-icon name="x" class="w-4 h-4" />
           </button>
         </div>
+
+        <!-- Deleted shops: kept 30 days, can be brought back -->
+        <template v-if="deletedShops.length">
+          <p
+            class="
+              px-4
+              pt-3
+              pb-1
+              text-sm
+              font-semibold
+              text-gray-600
+              dark:text-gray-400
+            "
+          >
+            {{ t`Deleted shops (kept for 30 days)` }}
+          </p>
+          <div
+            v-for="shop in deletedShops"
+            :key="shop.folder"
+            class="h-row-large px-4 flex gap-4 items-center"
+          >
+            <div
+              class="
+                w-8
+                h-8
+                rounded-full
+                flex-center flex-shrink-0
+                bg-red-50
+                text-red-500
+              "
+            >
+              <feather-icon name="trash-2" class="w-4 h-4" />
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="truncate text-gray-700 dark:text-gray-300">
+                {{ shop.companyName }}
+              </p>
+              <p class="text-sm text-gray-500">
+                {{ t`Removed for good in ${shop.daysLeft} days` }}
+              </p>
+            </div>
+            <Button
+              class="h-8"
+              :title="t`Bring this shop back`"
+              :disabled="creatingDemo"
+              @click="restoreShop(shop.folder)"
+            >
+              {{ t`Restore` }}
+            </Button>
+          </div>
+        </template>
       </div>
       <hr v-if="files?.length" class="dark:border-gray-800" />
 
@@ -227,7 +274,27 @@
         "
         style="top: 100%; transform: translateY(-100%)"
       >
-        <LanguageSelector v-show="!creatingDemo" class="text-sm w-28" />
+        <div class="flex items-center gap-2">
+          <LanguageSelector v-show="!creatingDemo" class="text-sm w-28" />
+          <button
+            class="
+              flex
+              items-center
+              gap-1.5
+              text-sm
+              font-semibold
+              text-blue-600
+              hover:bg-blue-50
+              rounded
+              px-3
+              h-8
+            "
+            @click="showHelp = true"
+          >
+            <feather-icon name="life-buoy" class="w-4 h-4" />
+            {{ t`Help Center` }}
+          </button>
+        </div>
         <button
           v-if="files?.length"
           class="
@@ -304,6 +371,18 @@
         </div>
       </div>
     </Modal>
+
+    <!-- Help Center -->
+    <Modal :open-modal="showHelp" @closemodal="showHelp = false">
+      <div class="w-form p-6">
+        <HelpCenter />
+        <div class="flex justify-end mt-4">
+          <Button class="h-10 px-4" @click="showHelp = false">
+            {{ t`Close` }}
+          </Button>
+        </div>
+      </div>
+    </Modal>
   </div>
 </template>
 <script lang="ts">
@@ -313,13 +392,15 @@ import { Verb } from 'fyo/telemetry/types';
 import { DateTime } from 'luxon';
 import Button from 'src/components/Button.vue';
 import LanguageSelector from 'src/components/Controls/LanguageSelector.vue';
+import AppLogo from 'src/components/AppLogo.vue';
 import FeatherIcon from 'src/components/FeatherIcon.vue';
 import Loading from 'src/components/Loading.vue';
 import Modal from 'src/components/Modal.vue';
+import HelpCenter from 'src/components/HelpCenter.vue';
 import { fyo } from 'src/initFyo';
-import { showDialog } from 'src/utils/interactive';
+import { showDialog, showToast } from 'src/utils/interactive';
 import { updateConfigFiles } from 'src/utils/misc';
-import { deleteDb, getSavePath, getSelectedFilePath } from 'src/utils/ui';
+import { getSelectedFilePath } from 'src/utils/ui';
 import type { ConfigFilesWithModified } from 'utils/types';
 import { defineComponent } from 'vue';
 
@@ -327,14 +408,17 @@ export default defineComponent({
   name: 'DatabaseSelector',
   components: {
     LanguageSelector,
+    AppLogo,
     Loading,
     FeatherIcon,
     Modal,
     Button,
+    HelpCenter,
   },
   emits: ['file-selected', 'new-database'],
   data() {
     return {
+      showHelp: false,
       openModal: false,
       baseCount: 100,
       creationMessage: '',
@@ -342,7 +426,9 @@ export default defineComponent({
       creatingDemo: false,
       loadingDatabase: false,
       files: [],
+      deletedShops: [],
     } as {
+      showHelp: boolean;
       openModal: boolean;
       baseCount: number;
       creationMessage: string;
@@ -350,10 +436,20 @@ export default defineComponent({
       creatingDemo: boolean;
       loadingDatabase: boolean;
       files: ConfigFilesWithModified[];
+      deletedShops: { folder: string; companyName: string; daysLeft: number }[];
     };
   },
   async mounted() {
     await this.setFiles();
+
+    const moved = await ipc.takeShopsMovedNotice();
+    if (moved) {
+      showToast({
+        type: 'success',
+        message: t`Your shops are now kept in a safe place. Nothing was lost.`,
+        duration: 'very_long',
+      });
+    }
 
     if (fyo.store.isDevelopment) {
       // @ts-ignore
@@ -377,13 +473,20 @@ export default defineComponent({
 
       await showDialog({
         title: t`Delete ${file.companyName}?`,
-        detail: t`Database file: ${file.dbPath}`,
+        detail: t`You can restore it from this screen for 30 days. After that it moves to the computer's Trash.`,
         type: 'warning',
         buttons: [
           {
             label: this.t`Yes`,
             async action() {
-              await deleteDb(file.dbPath);
+              const { error } = await ipc.trashShop(file.dbPath);
+              if (error) {
+                await showDialog({
+                  title: t`Delete Failed`,
+                  detail: t`Please close Kadai360, open it again and try once more.`,
+                  type: 'error',
+                });
+              }
               await setFiles();
             },
             isPrimary: true,
@@ -406,10 +509,7 @@ export default defineComponent({
       }
     },
     async startDummyInstanceSetup() {
-      const { filePath, canceled } = await getSavePath('demo', 'db');
-      if (canceled || !filePath) {
-        return;
-      }
+      const filePath = await ipc.getDbDefaultPath('demo');
 
       this.creatingDemo = true;
       await setupDummyInstance(
@@ -430,7 +530,22 @@ export default defineComponent({
       this.creatingDemo = false;
       this.$emit('file-selected', filePath);
     },
+    async restoreShop(folder: string) {
+      const { error } = await ipc.restoreDeletedShop(folder);
+      if (error) {
+        await showDialog({
+          title: t`Could not restore the shop`,
+          detail: t`Please close Kadai360, open it again and try once more.`,
+          type: 'error',
+        });
+      } else {
+        showToast({ type: 'success', message: t`Shop restored` });
+      }
+
+      await this.setFiles();
+    },
     async setFiles() {
+      this.deletedShops = await ipc.getDeletedShops();
       const dbList = await ipc.getDbList();
       this.files = dbList?.sort(
         (a, b) => Date.parse(b.modified) - Date.parse(a.modified)
@@ -448,8 +563,28 @@ export default defineComponent({
         return;
       }
 
-      const filePath = (await getSelectedFilePath())?.filePaths?.[0];
-      this.emitFileSelected(filePath);
+      const selected = (await getSelectedFilePath())?.filePaths?.[0];
+      if (!selected) {
+        return;
+      }
+
+      // Copy the chosen file into the protected shop folder; the original
+      // file stays as it is.
+      const name = selected
+        .split(/[\\/]/)
+        .pop()
+        ?.replace(/\.(books\.)?db$/, '');
+      const { data, error } = await ipc.importShop(selected, name || 'shop');
+      if (error || typeof data !== 'string') {
+        await showDialog({
+          title: t`Cannot open file`,
+          detail: t`This file is not a Kadai360 shop file, or it is damaged.`,
+          type: 'error',
+        });
+        return;
+      }
+
+      this.emitFileSelected(data);
     },
     selectFile(file: ConfigFilesWithModified) {
       if (this.creatingDemo) {

@@ -4,6 +4,11 @@ require('source-map-support').install({
   environment: 'node',
 });
 
+import {
+  ATTACHMENT_SCHEME,
+  resolveAttachmentPath,
+} from 'backend/database/attachments';
+import databaseManager from 'backend/database/manager';
 import { emitMainProcessError } from 'backend/helpers';
 import {
   app,
@@ -23,15 +28,18 @@ import registerIpcMainMessageListeners from './main/registerIpcMainMessageListen
 import registerProcessListeners from './main/registerProcessListeners';
 
 export class Main {
-  title = 'Frappe Books';
+  title = 'Kadai360';
   icon: string;
 
   winURL = '';
   checkedForUpdate = false;
   mainWindow: BrowserWindow | null = null;
 
-  WIDTH = 1200;
-  HEIGHT = process.platform === 'win32' ? 826 : 800;
+  WIDTH = 1400;
+  HEIGHT = process.platform === 'win32' ? 900 : 880;
+  // Smallest size the layout is designed for
+  MIN_WIDTH = 1280;
+  MIN_HEIGHT = 760;
 
   constructor() {
     this.icon = this.isDevelopment
@@ -40,10 +48,27 @@ export class Main {
 
     protocol.registerSchemesAsPrivileged([
       { scheme: 'app', privileges: { secure: true, standard: true } },
+      {
+        // Photos and files attached to entries, served from the shop folder
+        scheme: ATTACHMENT_SCHEME,
+        privileges: {
+          secure: true,
+          standard: true,
+          supportFetchAPI: true,
+          bypassCSP: true,
+        },
+      },
     ]);
 
     if (this.isDevelopment) {
       autoUpdater.logger = console;
+
+      // The dev build runs inside the plain Electron binary, so it would be
+      // named "Electron". Show the product name instead but keep the same
+      // settings folder so saved shops and language are not lost.
+      const userData = app.getPath('userData');
+      app.setName('Kadai360');
+      app.setPath('userData', userData);
     }
 
     // https://github.com/electron-userland/electron-builder/issues/4987
@@ -52,6 +77,23 @@ export class Main {
       'Cache-Control':
         'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
     };
+
+    // Only one Kadai360 window may write to the shop files at a time.
+    if (!this.isTest && !app.requestSingleInstanceLock()) {
+      app.quit();
+      return;
+    }
+
+    app.on('second-instance', () => {
+      if (!this.mainWindow) {
+        return;
+      }
+
+      if (this.mainWindow.isMinimized()) {
+        this.mainWindow.restore();
+      }
+      this.mainWindow.focus();
+    });
 
     this.registerListeners();
     if (this.isMac && this.isDevelopment) {
@@ -88,6 +130,8 @@ export class Main {
     const options: BrowserWindowConstructorOptions = {
       width: this.WIDTH,
       height: this.HEIGHT,
+      minWidth: this.MIN_WIDTH,
+      minHeight: this.MIN_HEIGHT,
       title: this.title,
       titleBarStyle: 'hidden',
       trafficLightPosition: { x: 16, y: 16 },
@@ -98,6 +142,10 @@ export class Main {
         preload,
       },
       autoHideMenuBar: true,
+      // Same colour as the start-up logo screen, and hidden until that
+      // screen is painted, so the logo is the first thing people see.
+      backgroundColor: '#ECF0FB',
+      show: false,
       frame: !this.isMac,
       resizable: true,
     };
@@ -118,7 +166,9 @@ export class Main {
   async createWindow() {
     const options = this.getOptions();
     this.mainWindow = new BrowserWindow(options);
+    this.mainWindow.once('ready-to-show', () => this.mainWindow?.show());
 
+    this.registerAttachmentProtocol();
     if (this.isDevelopment) {
       this.setViteServerURL();
     } else {
@@ -127,7 +177,8 @@ export class Main {
 
     await this.mainWindow.loadURL(this.winURL);
     if (this.isDevelopment && !this.isTest) {
-      this.mainWindow.webContents.openDevTools();
+      // Open dev tools in their own window so they do not shrink the app
+      this.mainWindow.webContents.openDevTools({ mode: 'detach' });
     }
 
     this.setMainWindowListeners();
@@ -144,6 +195,23 @@ export class Main {
 
     // Load the url of the dev server if in development mode
     this.winURL = `http://${host}:${port}/`;
+  }
+
+  registerAttachmentProtocol() {
+    if (protocol.isProtocolRegistered(ATTACHMENT_SCHEME)) {
+      return;
+    }
+
+    protocol.registerFileProtocol(ATTACHMENT_SCHEME, (request, callback) => {
+      const dbPath = databaseManager.db?.dbPath ?? '';
+      const filePath = resolveAttachmentPath(dbPath, request.url);
+      if (!filePath) {
+        callback({ statusCode: 404 });
+        return;
+      }
+
+      callback({ path: filePath });
+    });
   }
 
   registerAppProtocol() {

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 50 890 270">
+  
+  <g transform="rotate(-8 330 190)">
+    <path d="M60 190 A270 100 0 0 1 600 190" fill="none" stroke="#6F8AD3" stroke-width="16" stroke-linecap="round"/>
+  </g>
+  <text x="330" y="236" text-anchor="middle" font-family="Futura" font-weight="700" font-size="170" fill="#2A3866" letter-spacing="-3">Kadai</text>
+  <g transform="rotate(-8 330 190)">
+    <path d="M600 190 A270 100 0 0 1 110 248" fill="none" stroke="#6F8AD3" stroke-width="16" stroke-linecap="round"/>
+    <path d="M84 224 L132 234 L100 272 Z" fill="#6F8AD3" stroke="#6F8AD3" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+  <text x="622" y="236" font-family="Futura" font-weight="700" font-size="110" fill="#5470C2">360°</text>
+</svg>

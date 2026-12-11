@@ -1,59 +1,73 @@
 <template>
-  <div
-    class="
-      px-4
-      flex
-      justify-between
-      items-center
-      h-row-largest
-      flex-shrink-0
-      dark:bg-gray-875
-    "
-    :class="[
-      border ? 'border-b dark:border-gray-800' : '',
-      platform !== 'Windows' ? 'window-drag' : '',
-    ]"
-  >
-    <Transition name="spacer" class="border-none">
-      <div
-        v-if="!showSidebar && platform === 'Mac' && languageDirection !== 'rtl'"
-        class="h-full"
-        :class="spacerClass"
-      />
-    </Transition>
-
+  <div class="flex-shrink-0 flex flex-col">
     <div
-      class="flex items-center window-no-drag gap-4 me-auto"
-      :class="platform === 'Mac' && languageDirection === 'rtl' ? 'me-18' : ''"
+      class="
+        px-4
+        flex
+        justify-between
+        items-center
+        h-row-largest
+        flex-shrink-0
+        bg-blue-100
+        dark:bg-gray-875
+      "
+      :class="[
+        border ? 'border-b border-blue-200 dark:border-gray-800' : '',
+        platform !== 'Windows' ? 'window-drag' : '',
+      ]"
     >
-      <!-- Nav Group -->
-      <PageHeaderNavGroup />
-      <h1
-        v-if="title"
-        class="
-          text-xl
-          font-semibold
-          select-none
-          whitespace-nowrap
-          dark:text-white
+      <Transition name="spacer" class="border-none">
+        <div
+          v-if="
+            !showSidebar && platform === 'Mac' && languageDirection !== 'rtl'
+          "
+          class="h-full"
+          :class="spacerClass"
+        />
+      </Transition>
+
+      <div
+        class="flex items-center window-no-drag gap-4 me-auto min-w-0"
+        :class="
+          platform === 'Mac' && languageDirection === 'rtl' ? 'me-18' : ''
         "
       >
-        {{ title }}
-      </h1>
+        <!-- Nav Group -->
+        <PageHeaderNavGroup />
+        <h1
+          v-if="title"
+          class="
+            text-xl
+            font-bold
+            tracking-tight
+            text-blue-900
+            select-none
+            whitespace-nowrap
+            truncate
+            dark:text-white
+          "
+        >
+          {{ title }}
+        </h1>
 
-      <!-- Left Slot -->
-      <div class="flex items-stretch window-no-drag gap-4">
-        <slot name="left" />
+        <!-- Left Slot -->
+        <div class="flex items-center window-no-drag gap-4 min-w-0">
+          <slot name="left" />
+        </div>
+      </div>
+
+      <!-- Right (regular) Slot -->
+      <div
+        class="flex items-stretch window-no-drag gap-2 ms-4 flex-shrink-0"
+        :class="
+          platform === 'Mac' && languageDirection === 'rtl' ? 'me-18' : ''
+        "
+      >
+        <slot />
+        <PageHelpButton />
       </div>
     </div>
-
-    <!-- Right (regular) Slot -->
-    <div
-      class="flex items-stretch window-no-drag gap-2 ms-auto"
-      :class="platform === 'Mac' && languageDirection === 'rtl' ? 'me-18' : ''"
-    >
-      <slot />
-    </div>
+    <SetupNeededBanner />
   </div>
 </template>
 <script lang="ts">
@@ -61,9 +75,16 @@ import { languageDirectionKey } from 'src/utils/injectionKeys';
 import { showSidebar } from 'src/utils/refs';
 import { defineComponent, inject, Transition } from 'vue';
 import PageHeaderNavGroup from './PageHeaderNavGroup.vue';
+import PageHelpButton from './PageHelp/PageHelpButton.vue';
+import SetupNeededBanner from './PageHelp/SetupNeededBanner.vue';
 
 export default defineComponent({
-  components: { Transition, PageHeaderNavGroup },
+  components: {
+    Transition,
+    PageHeaderNavGroup,
+    PageHelpButton,
+    SetupNeededBanner,
+  },
   props: {
     title: { type: String, default: '' },
     border: { type: Boolean, default: true },

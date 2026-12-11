@@ -34,6 +34,14 @@ export type AuthDemuxConstructor = new (isElectron?: boolean) => AuthDemuxBase;
 export type ConfigMap = {
   files: ConfigFile[];
   lastSelectedFilePath: null | string;
+  shopsMovedCount?: number;
+  backupCopyFolder?: string;
+  lastOutsideCopyAt?: string;
+  shopPasswords?: Record<string, string>;
+  appPin?: { salt: string; hash: string; length?: number };
+  autoLockMinutes?: number;
+  activationKey?: string;
+  activationLastSeen?: number;
   language: string 
   deviceId: string
 };

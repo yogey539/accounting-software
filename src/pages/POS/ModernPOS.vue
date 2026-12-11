@@ -91,7 +91,7 @@
       @apply-pricing-rule="emitEvent('applyPricingRule')"
     />
 
-    <div class="bg-gray-25 dark:bg-gray-875 grid grid-cols-9 gap-3 p-4">
+    <div class="bg-gray-50 dark:bg-gray-875 grid grid-cols-9 gap-3 p-4">
       <div class="col-span-3 flex h-auto w-full">
         <div class="grid grid-rows-5 w-full gap-3">
           <div
@@ -101,8 +101,8 @@
               h-full
               row-span-5
               bg-white
-              border
-              rounded-md
+              border border-blue-200
+              rounded-xl
               dark:bg-gray-850 dark:border-gray-800
             "
           >
@@ -134,8 +134,8 @@
               h-full
               p-2
               bg-white
-              border
-              rounded-md
+              border border-blue-200
+              rounded-xl
               dark:bg-gray-850 dark:border-gray-800
             "
           >
@@ -301,15 +301,15 @@
       <div
         class="
           bg-white
-          border
-          rounded-md
+          border border-blue-200
+          rounded-xl
           col-span-6
           flex flex-col
           dark:bg-gray-850 dark:border-gray-800
         "
         style="height: calc(100vh - 6rem)"
       >
-        <div class="rounded-md p-4 col-span-5">
+        <div class="rounded-xl p-4 col-span-5">
           <div class="flex gap-x-2">
             <!-- Item Search -->
             <MultiLabelLink

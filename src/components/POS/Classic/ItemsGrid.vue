@@ -27,10 +27,16 @@
       <div
         class="
           p-1
-          border border-gray-300
+          bg-white
+          border border-blue-200
+          rounded-xl
+          shadow-sm
+          cursor-pointer
+          transition-shadow
+          hover:shadow-md hover:border-blue-400
           flex flex-col
           text-sm text-center
-          dark:border-gray-800
+          dark:border-gray-800 dark:bg-gray-850
         "
         @click="handleChange(item as POSItem)"
         v-for="item in items as POSItem[]"
@@ -51,7 +57,7 @@
                 rounded-lg
                 w-full
                 h-full
-                bg-gray-100
+                bg-blue-100
                 flex
                 justify-center
                 items-center

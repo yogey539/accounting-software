@@ -60,7 +60,7 @@
 import { t } from 'fyo';
 import { Attachment } from 'fyo/core/types';
 import { Field } from 'schemas/types';
-import { convertFileToDataURL } from 'src/utils/misc';
+import { downloadAttachment, saveAttachment } from 'src/utils/attachments';
 import { defineComponent, PropType } from 'vue';
 import FeatherIcon from '../FeatherIcon.vue';
 import Base from './Base.vue';
@@ -114,16 +114,7 @@ export default defineComponent({
         return;
       }
 
-      const a = document.createElement('a');
-
-      a.style.display = 'none';
-      a.href = data;
-      a.target = '_self';
-      a.download = name;
-
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      downloadAttachment(data, name).catch(() => undefined);
     },
     async selectFile(e: Event) {
       const target = e.target as HTMLInputElement;
@@ -133,6 +124,10 @@ export default defineComponent({
       }
 
       const attachment = await this.getAttachment(file);
+      if (!attachment) {
+        target.value = '';
+        return;
+      }
       // @ts-ignore
       this.triggerChange(attachment);
     },
@@ -143,7 +138,12 @@ export default defineComponent({
 
       const name = file.name;
       const type = file.type;
-      const data = await convertFileToDataURL(file, type);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const data = await saveAttachment(bytes, type);
+      if (!data) {
+        return null;
+      }
+
       return { name, type, data };
     },
   },

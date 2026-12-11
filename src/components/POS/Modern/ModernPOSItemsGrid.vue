@@ -30,8 +30,14 @@
       <div
         class="
           pb-3
-          border border-gray-300
-          dark:border-gray-800
+          bg-white
+          border border-blue-200
+          rounded-xl
+          shadow-sm
+          cursor-pointer
+          transition-shadow
+          hover:shadow-md hover:border-blue-400
+          dark:border-gray-800 dark:bg-gray-850
           flex flex-col
           text-sm text-center
         "
@@ -52,7 +58,7 @@
               v-else
               class="
                 rounded-lg
-                bg-gray-100
+                bg-blue-100
                 w-full
                 h-full
                 flex

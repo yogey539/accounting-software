@@ -2,7 +2,15 @@
   <div class="text-base flex flex-col overflow-hidden">
     <!-- Title Row -->
     <div
-      class="flex items-center"
+      class="
+        flex
+        items-center
+        bg-blue-50
+        border-b border-blue-200
+        text-sm
+        font-semibold
+        dark:bg-gray-890 dark:border-gray-800
+      "
       :style="{
         paddingRight: dataSlice.length > 13 ? 'var(--w-scrollbar)' : '',
       }"
@@ -26,7 +34,7 @@
         />
       </div>
       <Row
-        class="flex-1 text-gray-700 dark:text-gray-400 h-row-mid"
+        class="flex-1 text-blue-900 dark:text-gray-400 h-row-mid"
         :column-count="columns.length"
         gap="1rem"
       >
@@ -50,7 +58,6 @@
         </div>
       </Row>
     </div>
-    <hr class="dark:border-gray-800" />
 
     <!-- Data Rows -->
     <div
@@ -63,7 +70,15 @@
     >
       <div v-for="(row, i) in dataSlice" :key="(row.name as string)">
         <!-- Row Content -->
-        <div class="flex hover:bg-gray-50 dark:hover:bg-gray-850 items-center">
+        <div
+          class="
+            flex
+            hover:bg-blue-50
+            dark:hover:bg-gray-850
+            items-center
+            transition-colors
+          "
+        >
           <div
             v-if="!isSelectionMode"
             class="w-8 text-end me-2 text-gray-700 dark:text-gray-400"
@@ -110,7 +125,7 @@
         </div>
         <hr
           v-if="!(i === dataSlice.length - 1 && i > 13)"
-          class="dark:border-gray-800"
+          class="border-gray-100 dark:border-gray-800"
         />
       </div>
     </div>
@@ -130,9 +145,26 @@
       v-if="!data?.length"
       class="flex flex-col items-center justify-center my-auto"
     >
-      <img src="../../assets/img/list-empty-state.svg" alt="" class="w-24" />
-      <p class="my-3 text-gray-800 dark:text-gray-200">
+      <div
+        class="
+          w-20
+          h-20
+          rounded-2xl
+          bg-blue-100
+          flex
+          items-center
+          justify-center
+        "
+      >
+        <feather-icon name="inbox" class="w-10 h-10 text-blue-600" />
+      </div>
+      <p class="mt-4 text-lg font-semibold text-blue-900 dark:text-gray-200">
         {{ t`No entries found` }}
+      </p>
+      <p class="mb-4 text-gray-600 dark:text-gray-400">
+        {{
+          t`Nothing has been added here yet. Press the button below to add the first one.`
+        }}
       </p>
       <Button v-if="canCreate" type="primary" @click="$emit('makeNewDoc')">
         {{ t`Make Entry` }}

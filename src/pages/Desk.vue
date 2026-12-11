@@ -10,7 +10,7 @@ import { toggleSidebar } from 'src/utils/ui';
         v-show="showSidebar"
         class="
           flex-shrink-0
-          border-e
+          border-e border-blue-200
           dark:border-gray-800
           whitespace-nowrap
           w-sidebar
@@ -25,7 +25,7 @@ import { toggleSidebar } from 'src/utils/ui';
         flex flex-1
         overflow-y-hidden
         custom-scroll custom-scroll-thumb1
-        bg-white
+        bg-gray-50
         dark:bg-gray-875
       "
     >
@@ -60,20 +60,27 @@ import { toggleSidebar } from 'src/utils/ui';
         absolute
         bottom-0
         start-0
-        text-gray-600
-        dark:text-gray-400
-        hover:bg-gray-100
-        dark:hover:bg-gray-900
-        rounded
-        rtl-rotate-180
-        p-1
+        z-10
+        flex
+        items-center
+        gap-1
+        text-sm
+        font-semibold
+        text-white
+        bg-gray-900
+        dark:bg-gray-200 dark:text-gray-900
+        hover:bg-gray-700
+        rounded-md
+        shadow-lg
+        px-3
+        py-2
         m-4
-        opacity-0
-        hover:opacity-100 hover:shadow-md
       "
+      :title="t`Show the left menu`"
       @click="() => toggleSidebar()"
     >
-      <feather-icon name="chevrons-right" class="w-4 h-4" />
+      <feather-icon name="menu" class="w-4 h-4" />
+      {{ t`Show Menu` }}
     </button>
   </div>
 </template>

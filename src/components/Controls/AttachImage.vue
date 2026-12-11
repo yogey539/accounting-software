@@ -18,7 +18,7 @@
     :title="df?.label"
     :style="imageSizeStyle"
   >
-    <img v-if="value" :src="value" />
+    <img v-if="value" :src="value" :alt="df.label" />
     <div v-else :class="[!isReadOnly ? 'group-hover:opacity-90' : '']">
       <div
         v-if="letterPlaceholder"
@@ -70,7 +70,7 @@
 <script lang="ts">
 import { Field } from 'schemas/types';
 import { fyo } from 'src/initFyo';
-import { getDataURL } from 'src/utils/misc';
+import { saveAttachment } from 'src/utils/attachments';
 import { defineComponent, PropType } from 'vue';
 import FeatherIcon from '../FeatherIcon.vue';
 import Base from './Base.vue';
@@ -130,10 +130,13 @@ export default defineComponent({
       }
       const extension = name.split('.').at(-1);
       const type = mime_types[extension];
-      const dataURL = await getDataURL(type, data);
+      const value = await saveAttachment(new Uint8Array(data), type);
+      if (!value) {
+        return;
+      }
 
       // @ts-ignore
-      this.triggerChange(dataURL);
+      this.triggerChange(value);
     },
   },
 });

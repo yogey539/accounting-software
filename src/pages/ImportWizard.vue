@@ -881,6 +881,12 @@ export default defineComponent({
       }
 
       this.isMakingEntries = true;
+
+      // Save a copy first, so a wrong import can be undone.
+      if (fyo.db.dbPath && fyo.db.dbPath !== ':memory:') {
+        await ipc.backupShop(fyo.db.dbPath, 'before-change');
+      }
+
       this.importer.populateDocs();
 
       const shouldSubmit = await this.askShouldSubmit();

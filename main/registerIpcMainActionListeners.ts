@@ -11,6 +11,10 @@ import { constants } from 'fs';
 import fs from 'fs-extra';
 import path from 'path';
 import { SelectFileOptions, SelectFileReturn } from 'utils/types';
+import {
+  AttachmentError,
+  saveAttachmentBytes,
+} from '../backend/database/attachments';
 import databaseManager from '../backend/database/manager';
 import { emitMainProcessError } from '../backend/helpers';
 import { Main } from '../main';
@@ -29,6 +33,37 @@ import {
 import { saveHtmlAsPdf } from './saveHtmlAsPdf';
 import { sendAPIRequest } from './api';
 import { initScheduler } from './initSheduler';
+import {
+  BackupKind,
+  backupShop,
+  getBackupSettings,
+  listBackups,
+  restoreBackup,
+  runAutoBackup,
+  setBackupCopyFolder,
+} from './shopBackup';
+import { activate, getActivation } from './activation';
+import {
+  checkPin,
+  getPinSettings,
+  resetPinWithCode,
+  resetPinWithTouchId,
+  setPin,
+  setPinMinutes,
+} from './appPin';
+import { getLockState, setShopPassword, unlockShop } from './shopLock';
+import {
+  copyShopIntoStorage,
+  getDeletedShops,
+  getNewShopPath,
+  isInsideShopsRoot,
+  moveShopToTrash,
+  restoreDeletedShop,
+  takeShopsMovedNotice,
+} from './shopStorage';
+
+/** Turn on once Kadai360 has its own update (release) server. */
+const KADAI360_UPDATES_ENABLED = false;
 
 export default function registerIpcMainActionListeners(main: Main) {
   ipcMain.handle(IPC_ACTIONS.CHECK_DB_ACCESS, async (_, filePath: string) => {
@@ -44,49 +79,151 @@ export default function registerIpcMainActionListeners(main: Main) {
   ipcMain.handle(
     IPC_ACTIONS.GET_DB_DEFAULT_PATH,
     async (_, companyName: string) => {
-      let root: string;
-      try {
-        root = app.getPath('documents');
-      } catch {
-        root = app.getPath('userData');
-      }
-
-      if (main.isDevelopment) {
-        root = 'dbs';
-      }
-
-      const dbsPath = path.join(root, 'Frappe Books');
-      const backupPath = path.join(dbsPath, 'backups');
-      await fs.ensureDir(backupPath);
-
-      let dbFilePath = path.join(dbsPath, `${companyName}.books.db`);
-
-      if (await fs.pathExists(dbFilePath)) {
-        const option = await dialog.showMessageBox({
-          type: 'question',
-          title: 'File Exists',
-          message: `Filename already exists. Do you want to overwrite the existing file or create a new one?`,
-          buttons: ['Overwrite', 'New'],
-        });
-
-        if (option.response === 1) {
-          const timestamp = new Date().toISOString().replace(/[-T:.Z]/g, '');
-
-          dbFilePath = path.join(
-            dbsPath,
-            `${companyName}_${timestamp}.books.db`
-          );
-
-          await dialog.showMessageBox({
-            type: 'info',
-            message: `New file: ${path.basename(dbFilePath)}`,
-          });
-        }
-      }
-
-      return dbFilePath;
+      // New shops always go into the app's own protected data folder.
+      return await getNewShopPath(companyName);
     }
   );
+
+  ipcMain.handle(
+    IPC_ACTIONS.IMPORT_SHOP,
+    async (_, filePath: string, name: string) => {
+      return getErrorHandledReponse(async () => {
+        if (isInsideShopsRoot(filePath)) {
+          return filePath;
+        }
+
+        // Copy the chosen file in; the original is left untouched.
+        return await copyShopIntoStorage(filePath, name);
+      });
+    }
+  );
+
+  ipcMain.handle(IPC_ACTIONS.TRASH_SHOP, async (_, dbPath: string) => {
+    return getErrorHandledReponse(async () => await moveShopToTrash(dbPath));
+  });
+
+  ipcMain.handle(IPC_ACTIONS.GET_DELETED_SHOPS, async () => {
+    return await getDeletedShops();
+  });
+
+  ipcMain.handle(
+    IPC_ACTIONS.RESTORE_DELETED_SHOP,
+    async (_, folder: string) => {
+      return getErrorHandledReponse(
+        async () => await restoreDeletedShop(folder)
+      );
+    }
+  );
+
+  ipcMain.handle(IPC_ACTIONS.GET_PIN_SETTINGS, () => getPinSettings());
+
+  ipcMain.handle(IPC_ACTIONS.GET_ACTIVATION, () => getActivation());
+
+  ipcMain.handle(IPC_ACTIONS.ACTIVATE, (_, key: string) => activate(key));
+
+  ipcMain.handle(IPC_ACTIONS.SET_PIN_MINUTES, (_, minutes: number) =>
+    setPinMinutes(minutes)
+  );
+
+  ipcMain.handle(IPC_ACTIONS.RESET_PIN_WITH_CODE, (_, code: string) =>
+    resetPinWithCode(code)
+  );
+
+  ipcMain.handle(IPC_ACTIONS.RESET_PIN_WITH_TOUCH_ID, () =>
+    resetPinWithTouchId()
+  );
+
+  ipcMain.handle(IPC_ACTIONS.CHECK_PIN, (_, pin: string) => checkPin(pin));
+
+  ipcMain.handle(
+    IPC_ACTIONS.SET_PIN,
+    (_, current: string | null, next: string | null, minutes: number | null) =>
+      setPin(current, next, minutes)
+  );
+
+  ipcMain.handle(IPC_ACTIONS.GET_SHOP_LOCK_STATE, (_, dbPath: string) =>
+    getLockState(dbPath)
+  );
+
+  ipcMain.handle(
+    IPC_ACTIONS.UNLOCK_SHOP,
+    (_, dbPath: string, password: string, remember: boolean) =>
+      unlockShop(dbPath, password, remember)
+  );
+
+  ipcMain.handle(
+    IPC_ACTIONS.SET_SHOP_PASSWORD,
+    async (
+      _,
+      dbPath: string,
+      current: string | null,
+      next: string | null,
+      remember: boolean
+    ) => {
+      return getErrorHandledReponse(
+        async () => await setShopPassword(dbPath, current, next, remember)
+      );
+    }
+  );
+
+  ipcMain.handle(
+    IPC_ACTIONS.SAVE_ATTACHMENT,
+    async (_, bytes: Uint8Array, type: string) => {
+      try {
+        const url = await saveAttachmentBytes(
+          databaseManager.db?.dbPath,
+          bytes,
+          type
+        );
+        return { url };
+      } catch (err) {
+        if (err instanceof AttachmentError) {
+          return { errorCode: err.code };
+        }
+        throw err;
+      }
+    }
+  );
+
+  ipcMain.handle(IPC_ACTIONS.RUN_AUTO_BACKUP, async (_, dbPath: string) => {
+    return getErrorHandledReponse(async () => await runAutoBackup(dbPath));
+  });
+
+  ipcMain.handle(
+    IPC_ACTIONS.BACKUP_SHOP,
+    async (_, dbPath: string, kind: BackupKind) => {
+      return getErrorHandledReponse(async () => await backupShop(dbPath, kind));
+    }
+  );
+
+  ipcMain.handle(IPC_ACTIONS.LIST_BACKUPS, async (_, dbPath: string) => {
+    return await listBackups(dbPath);
+  });
+
+  ipcMain.handle(
+    IPC_ACTIONS.RESTORE_BACKUP,
+    async (_, dbPath: string, backupFile: string) => {
+      return getErrorHandledReponse(async () => {
+        // Close the open shop so its file can be replaced safely.
+        if (databaseManager.db?.dbPath === dbPath) {
+          await databaseManager.db.close();
+          delete databaseManager.db;
+        }
+
+        await restoreBackup(dbPath, backupFile);
+      });
+    }
+  );
+
+  ipcMain.handle(IPC_ACTIONS.GET_BACKUP_SETTINGS, () => getBackupSettings());
+
+  ipcMain.handle(IPC_ACTIONS.SET_BACKUP_COPY_FOLDER, (_, folder: string) =>
+    setBackupCopyFolder(folder)
+  );
+
+  ipcMain.handle(IPC_ACTIONS.TAKE_SHOPS_MOVED_NOTICE, () => {
+    return takeShopsMovedNotice();
+  });
 
   ipcMain.handle(
     IPC_ACTIONS.GET_OPEN_FILEPATH,
@@ -152,6 +289,12 @@ export default function registerIpcMainActionListeners(main: Main) {
   });
 
   ipcMain.handle(IPC_ACTIONS.CHECK_FOR_UPDATES, async () => {
+    // Updates are turned off until Kadai360 has its own release page, so the
+    // app is never offered the original project's updates.
+    if (!KADAI360_UPDATES_ENABLED) {
+      return;
+    }
+
     if (main.isDevelopment || main.checkedForUpdate) {
       return;
     }

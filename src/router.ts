@@ -12,6 +12,7 @@ import Settings from 'src/pages/Settings/Settings.vue';
 import TemplateBuilder from 'src/pages/TemplateBuilder/TemplateBuilder.vue';
 import CustomizeForm from 'src/pages/CustomizeForm/CustomizeForm.vue';
 import POS from 'src/pages/POS/POS.vue';
+import BackupRestore from 'src/pages/BackupRestore.vue';
 import type { HistoryState } from 'vue-router';
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
 import { historyState } from './utils/refs';
@@ -107,6 +108,11 @@ const routes: RouteRecordRaw[] = [
     name: 'Template Builder',
     component: TemplateBuilder,
     props: true,
+  },
+  {
+    path: '/backup',
+    name: 'Backup & Restore',
+    component: BackupRestore,
   },
   {
     path: '/customize-form',

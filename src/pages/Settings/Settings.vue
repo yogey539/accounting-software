@@ -1,5 +1,5 @@
 <template>
-  <FormContainer>
+  <FormContainer :use-full-width="true" :title="t`Settings`">
     <template #header>
       <Button v-if="canSave" type="primary" @click="sync">
         {{ t`Save` }}
@@ -20,8 +20,21 @@
       >
       </FormHeader>
 
+      <!-- Security: PIN lock (stored on this computer, not in the shop) -->
+      <SecuritySettings v-if="activeTab === securityTab" />
+      <div
+        v-else-if="activeTab === helpTab"
+        class="p-4 max-w-2xl flex flex-col gap-4"
+      >
+        <LicenseCard />
+        <HelpCenter />
+      </div>
+
       <!-- Section Container -->
-      <div v-if="doc" class="overflow-auto custom-scroll custom-scroll-thumb1">
+      <div
+        v-else-if="doc"
+        class="overflow-auto custom-scroll custom-scroll-thumb1"
+      >
         <CommonFormSection
           v-for="([name, fields], idx) in activeGroup.entries()"
           :key="name + idx"
@@ -60,7 +73,7 @@
         "
       >
         <div
-          v-for="key of groupedFields.keys()"
+          v-for="key of tabKeys"
           :key="key"
           class="text-sm cursor-pointer"
           :class="
@@ -98,11 +111,22 @@ import { docsPathRef } from 'src/utils/refs';
 import { UIGroupedFields } from 'src/utils/types';
 import { computed, defineComponent, inject } from 'vue';
 import CommonFormSection from '../CommonForm/CommonFormSection.vue';
+import HelpCenter from 'src/components/HelpCenter.vue';
+import LicenseCard from 'src/components/LicenseCard.vue';
+import SecuritySettings from 'src/components/SecuritySettings.vue';
 
 const COMPONENT_NAME = 'Settings';
 
 export default defineComponent({
-  components: { FormContainer, Button, FormHeader, CommonFormSection },
+  components: {
+    FormContainer,
+    Button,
+    FormHeader,
+    CommonFormSection,
+    SecuritySettings,
+    HelpCenter,
+    LicenseCard,
+  },
   provide() {
     return { doc: computed(() => this.doc) };
   },
@@ -115,10 +139,14 @@ export default defineComponent({
     return {
       errors: {},
       activeTab: ModelNameEnum.AccountingSettings,
+      securityTab: 'Security',
+      helpTab: 'Help',
       groupedFields: null,
     } as {
       errors: Record<string, string>;
       activeTab: string;
+      securityTab: string;
+      helpTab: string;
       groupedFields: null | UIGroupedFields;
     };
   },
@@ -151,6 +179,8 @@ export default defineComponent({
         [ModelNameEnum.POSSettings]: this.t`POS Settings`,
         [ModelNameEnum.ERPNextSyncSettings]: this.t`ERPNext Sync`,
         [ModelNameEnum.SystemSettings]: this.t`System`,
+        Security: this.t`Security`,
+        Help: this.t`Help Center`,
       };
     },
     schemas(): Schema[] {
@@ -186,8 +216,19 @@ export default defineComponent({
         })
         .map((s) => this.fyo.schemaMap[s]!);
     },
+    tabKeys(): string[] {
+      return [
+        ...(this.groupedFields?.keys() ?? []),
+        this.securityTab,
+        this.helpTab,
+      ];
+    },
     activeGroup(): Map<string, Field[]> {
-      if (!this.groupedFields) {
+      if (
+        !this.groupedFields ||
+        this.activeTab === this.securityTab ||
+        this.activeTab === this.helpTab
+      ) {
         return new Map();
       }
 
@@ -255,7 +296,7 @@ export default defineComponent({
 
       this.update();
       await showDialog({
-        title: this.t`Reload Frappe Books?`,
+        title: this.t`Reload Kadai360?`,
         detail: this.t`Changes made to settings will be visible on reload.`,
         type: 'info',
         buttons: [

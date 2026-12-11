@@ -16,7 +16,9 @@
         "
         class="relative"
       >
-        <Button class="w-40" @click="toggleDropdown"> Create </Button>
+        <Button class="w-40" @click="toggleDropdown">
+          {{ t`Create` }}
+        </Button>
         <div
           v-if="showDropdown"
           class="
@@ -41,7 +43,14 @@
           </div>
         </div>
       </div>
-      <Button ref="exportButton" :icon="false" @click="openExportModal = true">
+      <Button
+        ref="exportButton"
+        :icon="true"
+        class="gap-1"
+        :title="t`Save this list as a file (CSV / Excel)`"
+        @click="openExportModal = true"
+      >
+        <feather-icon name="download" class="w-4 h-4" />
         {{ t`Export` }}
       </Button>
       <FilterDropdown
@@ -55,10 +64,12 @@
         :icon="true"
         type="primary"
         :padding="false"
-        class="px-3"
+        class="px-3 gap-1"
+        :title="t`Add a new one`"
         @click="handleMakeNewDoc"
       >
         <feather-icon name="plus" class="w-4 h-4" />
+        {{ t`New` }}
       </Button>
     </PageHeader>
     <List
@@ -68,7 +79,16 @@
       :filters="filters"
       :can-create="canCreate"
       :is-selection-mode="isSelectionMode"
-      class="flex-1 flex h-full"
+      class="
+        flex-1 flex
+        min-h-0
+        m-4
+        bg-white
+        rounded-xl
+        border border-blue-200
+        shadow-sm
+        dark:bg-gray-875 dark:border-gray-800
+      "
       @open-doc="openDoc"
       @updated-data="updatedData"
       @make-new-doc="makeNewDoc"
@@ -166,9 +186,9 @@ export default defineComponent({
     },
     actionOptions(): { value: string; label: string }[] {
       return [
-        { value: 'SalesQuote', label: 'Sales Quote' },
-        { value: 'SalesInvoice', label: 'Sales Invoice' },
-        { value: 'PurchaseInvoice', label: 'Purchase Invoice' },
+        { value: 'SalesQuote', label: this.t`Sales Quote` },
+        { value: 'SalesInvoice', label: this.t`Sales Invoice` },
+        { value: 'PurchaseInvoice', label: this.t`Purchase Invoice` },
       ];
     },
   },

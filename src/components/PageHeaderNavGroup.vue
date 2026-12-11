@@ -14,7 +14,12 @@
           ? 'text-gray-700 dark:text-gray-300 cursor-pointer'
           : 'text-gray-400 dark:text-gray-700'
       "
+      role="button"
+      tabindex="0"
+      :title="t`Go back`"
+      :aria-label="t`Go back`"
       @click="$router.back()"
+      @keydown.enter="$router.back()"
     >
       <feather-icon name="chevron-left" class="w-4 h-4" />
     </a>
@@ -26,7 +31,12 @@
           ? 'text-gray-700 dark:text-gray-400 cursor-pointer'
           : 'text-gray-400 dark:text-gray-700'
       "
+      role="button"
+      tabindex="0"
+      :title="t`Go forward`"
+      :aria-label="t`Go forward`"
       @click="$router.forward()"
+      @keydown.enter="$router.forward()"
     >
       <feather-icon name="chevron-right" class="w-4 h-4" />
     </a>

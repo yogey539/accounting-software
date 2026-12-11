@@ -3,7 +3,7 @@ import type { Doc } from 'fyo/model/doc';
 import { BaseError } from 'fyo/utils/errors';
 import { ErrorLog } from 'fyo/utils/types';
 import { truncate } from 'lodash';
-import { showDialog } from 'src/utils/interactive';
+import { showDialog, showToast } from 'src/utils/interactive';
 import { fyo } from './initFyo';
 import router from './router';
 import { getErrorMessage, stringifyCircular } from './utils';
@@ -49,7 +49,7 @@ function getToastProps(errorLogObj: ErrorLog) {
   const props: ToastOptions = {
     message: errorLogObj.name ?? t`Error`,
     type: 'error',
-    actionText: t`Report Error`,
+    actionText: t`Copy error details`,
     action: () => reportIssue(errorLogObj),
   };
 
@@ -121,7 +121,7 @@ export async function handleErrorWithDialog(
     options.detail = truncate(String(options.detail), { length: 128 });
     options.buttons = [
       {
-        label: t`Report`,
+        label: t`Copy error details`,
         action() {
           reportIssue(getErrorLogObject(error, { errorMessage }));
         },
@@ -246,7 +246,7 @@ function getFeatureFlags(): string[] {
 }
 
 function getIssueUrlQuery(errorLogObj?: ErrorLog): string {
-  const baseUrl = 'https://github.com/frappe/books/issues/new?labels=bug';
+  const baseUrl = 'error-report?';
 
   const body = [
     '<h2>Description</h2>',
@@ -281,9 +281,20 @@ function getIssueUrlQuery(errorLogObj?: ErrorLog): string {
   return `${baseUrl}&body=${encodedBody}`;
 }
 
+/** Copies the error details so they can be sent to Kadai360 support. */
 export function reportIssue(errorLogObj?: ErrorLog) {
-  const urlQuery = getIssueUrlQuery(errorLogObj);
-  ipc.openExternalUrl(urlQuery);
+  const details = decodeURIComponent(
+    getIssueUrlQuery(errorLogObj).split('&body=')[1] ?? ''
+  );
+  navigator.clipboard
+    .writeText(details)
+    .then(() =>
+      showToast({
+        type: 'success',
+        message: t`Error details copied. Please send them to Kadai360 support.`,
+      })
+    )
+    .catch(() => undefined);
 }
 
 function getErrorLabel(error: Error) {

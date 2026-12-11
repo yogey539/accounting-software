@@ -3,6 +3,7 @@
     <img
       v-if="imageURL"
       :src="imageURL"
+      :alt="label"
       class="object-cover"
       :class="sizeClasses"
     />

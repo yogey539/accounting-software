@@ -16,15 +16,25 @@ module.exports = {
       lg: '1024px',
       xl: '1280px',
     },
+    // One step larger than upstream so text is easy to read
     fontSize: {
-      xs: '11px',
-      sm: '12px',
-      base: '13px',
-      lg: '14px',
-      xl: '18px',
-      '2xl': '20px',
-      '3xl': '24px',
-      '4xl': '28px',
+      xs: '12px',
+      sm: '13px',
+      base: '14px',
+      lg: '15px',
+      xl: '19px',
+      '2xl': '21px',
+      '3xl': '25px',
+      '4xl': '29px',
+    },
+    // One step bolder than usual so text is easy to read
+    fontWeight: {
+      light: '400',
+      normal: '500',
+      medium: '600',
+      semibold: '700',
+      bold: '800',
+      extrabold: '900',
     },
     extend: {
       maxHeight: {

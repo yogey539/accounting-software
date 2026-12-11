@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col w-full h-full">
+  <div class="flex flex-col w-full h-full bg-gray-50 dark:bg-gray-875">
     <PageHeader :title="title">
       <DropdownWithActions
         v-for="group of groupedActions"
@@ -24,7 +24,18 @@
     <!-- Filters -->
     <div
       v-if="report && report.filters.length"
-      class="grid grid-cols-5 gap-4 p-4 border-b dark:border-gray-800"
+      class="
+        grid grid-cols-5
+        gap-4
+        p-4
+        m-4
+        mb-0
+        bg-white
+        rounded-xl
+        border border-blue-200
+        shadow-sm
+        dark:bg-gray-875 dark:border-gray-800
+      "
     >
       <FormControl
         v-for="field in report.filters"
@@ -41,7 +52,18 @@
     </div>
 
     <!-- Report Body -->
-    <ListReport v-if="report" :report="report" class="" />
+    <ListReport
+      v-if="report"
+      :report="report"
+      class="
+        m-4
+        bg-white
+        rounded-xl
+        border border-blue-200
+        shadow-sm
+        dark:bg-gray-875 dark:border-gray-800
+      "
+    />
   </div>
 </template>
 <script lang="ts">
@@ -96,7 +118,15 @@ export default defineComponent({
   },
   computed: {
     title() {
-      return reports[this.reportClassName]?.title ?? t`Report`;
+      const title = reports[this.reportClassName]?.title;
+      if (!title) {
+        return t`Report`;
+      }
+
+      // Report titles are made before the language loads; translate here so
+      // the page title matches the sidebar (e.g. General Ledger → Account Book).
+      const strings = Object.assign([title], { raw: [title] });
+      return t(strings as unknown as TemplateStringsArray);
     },
     groupedActions() {
       const actions = this.report?.getActions() ?? [];

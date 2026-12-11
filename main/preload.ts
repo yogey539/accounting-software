@@ -5,6 +5,10 @@ import type {
   SaveDialogReturnValue,
 } from 'electron';
 import { contextBridge, ipcRenderer } from 'electron';
+import type { BackupInfo, BackupKind } from './shopBackup';
+import type { ActivationState } from './activation';
+import type { LockState } from './shopLock';
+import type { DeletedShop } from './shopStorage';
 import type { ConfigMap } from 'fyo/core/types';
 import config from 'utils/config';
 import type { DatabaseMethod } from 'utils/db/types';
@@ -178,6 +182,123 @@ const ipc = {
     )) as string;
   },
 
+  async importShop(filePath: string, name: string) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.IMPORT_SHOP,
+      filePath,
+      name
+    )) as BackendResponse;
+  },
+
+  async trashShop(dbPath: string) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.TRASH_SHOP,
+      dbPath
+    )) as BackendResponse;
+  },
+
+  async getDeletedShops() {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.GET_DELETED_SHOPS
+    )) as DeletedShop[];
+  },
+
+  async restoreDeletedShop(folder: string) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.RESTORE_DELETED_SHOP,
+      folder
+    )) as BackendResponse;
+  },
+
+  async getShopLockState(dbPath: string) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.GET_SHOP_LOCK_STATE,
+      dbPath
+    )) as LockState;
+  },
+
+  async unlockShop(dbPath: string, password: string, remember: boolean) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.UNLOCK_SHOP,
+      dbPath,
+      password,
+      remember
+    )) as boolean;
+  },
+
+  async setShopPassword(
+    dbPath: string,
+    current: string | null,
+    next: string | null,
+    remember: boolean
+  ) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.SET_SHOP_PASSWORD,
+      dbPath,
+      current,
+      next,
+      remember
+    )) as BackendResponse;
+  },
+
+  async saveAttachment(bytes: Uint8Array, type: string) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.SAVE_ATTACHMENT,
+      bytes,
+      type
+    )) as { url?: string; errorCode?: 'too-big' | 'wrong-type' | 'no-shop' };
+  },
+
+  async runAutoBackup(dbPath: string) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.RUN_AUTO_BACKUP,
+      dbPath
+    )) as BackendResponse;
+  },
+
+  async backupShop(dbPath: string, kind: BackupKind) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.BACKUP_SHOP,
+      dbPath,
+      kind
+    )) as BackendResponse;
+  },
+
+  async listBackups(dbPath: string) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.LIST_BACKUPS,
+      dbPath
+    )) as BackupInfo[];
+  },
+
+  async restoreBackup(dbPath: string, backupFile: string) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.RESTORE_BACKUP,
+      dbPath,
+      backupFile
+    )) as BackendResponse;
+  },
+
+  async getBackupSettings() {
+    return (await ipcRenderer.invoke(IPC_ACTIONS.GET_BACKUP_SETTINGS)) as {
+      copyFolder: string;
+      lastOutsideCopyAt: string;
+    };
+  },
+
+  async setBackupCopyFolder(folder: string) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.SET_BACKUP_COPY_FOLDER,
+      folder
+    )) as void;
+  },
+
+  async takeShopsMovedNotice() {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.TAKE_SHOPS_MOVED_NOTICE
+    )) as number;
+  },
+
   async getEnv() {
     return (await ipcRenderer.invoke(IPC_ACTIONS.GET_ENV)) as {
       isDevelopment: boolean;
@@ -216,6 +337,76 @@ const ipc = {
 
   registerTriggerFrontendActionListener(listener: IPCRendererListener) {
     ipcRenderer.on(IPC_CHANNELS.TRIGGER_ERPNEXT_SYNC, listener);
+  },
+
+  registerLockAppListener(listener: IPCRendererListener) {
+    ipcRenderer.on(IPC_CHANNELS.LOCK_APP, listener);
+  },
+
+  async getPinSettings() {
+    return (await ipcRenderer.invoke(IPC_ACTIONS.GET_PIN_SETTINGS)) as {
+      enabled: boolean;
+      length: number;
+      minutes: number;
+      hasRecoveryCode: boolean;
+      canUseTouchId: boolean;
+    };
+  },
+
+  async checkPin(pin: string) {
+    return (await ipcRenderer.invoke(IPC_ACTIONS.CHECK_PIN, pin)) as {
+      ok: boolean;
+      waitSeconds: number;
+    };
+  },
+
+  async resetPinWithCode(code: string) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.RESET_PIN_WITH_CODE,
+      code
+    )) as {
+      ok: boolean;
+      waitSeconds: number;
+    };
+  },
+
+  async resetPinWithTouchId() {
+    return (await ipcRenderer.invoke(IPC_ACTIONS.RESET_PIN_WITH_TOUCH_ID)) as {
+      ok: boolean;
+    };
+  },
+
+  async getActivation() {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.GET_ACTIVATION
+    )) as ActivationState;
+  },
+
+  async activate(key: string) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.ACTIVATE,
+      key
+    )) as ActivationState;
+  },
+
+  async setPinMinutes(minutes: number) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.SET_PIN_MINUTES,
+      minutes
+    )) as void;
+  },
+
+  async setPin(
+    current: string | null,
+    next: string | null,
+    minutes: number | null
+  ) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.SET_PIN,
+      current,
+      next,
+      minutes
+    )) as { ok: boolean; reason: string | null; recoveryCode: string | null };
   },
 
   registerConsoleLogListener(listener: IPCRendererListener) {

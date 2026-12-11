@@ -30,6 +30,31 @@
       @new-database="newDatabase"
       @file-selected="fileSelected"
     />
+    <!-- Activation: no valid, unexpired key -->
+    <ActivationScreen
+      v-if="activation && activation.status !== 'active'"
+      :initial="activation"
+      @activated="onActivated"
+    />
+
+    <!-- PIN lock: after idle time, sleep, and when a shop opens -->
+    <PinLockScreen
+      v-if="pinLocked"
+      :shop-name="companyName"
+      :length="pinLength"
+      @unlocked="pinLocked = false"
+    />
+
+    <!-- Password lock: asked before a locked shop opens -->
+    <PasswordModal
+      :open="unlock.open"
+      mode="unlock"
+      :shop-name="unlock.shopName"
+      :busy="unlock.busy"
+      :external-error="unlock.error"
+      @submit="submitUnlock"
+      @cancel="cancelUnlock"
+    />
     <SetupWizard
       v-if="activeScreen === 'SetupWizard'"
       @setup-complete="setupComplete"
@@ -45,6 +70,12 @@
   </div>
 </template>
 <script lang="ts">
+import PasswordModal from './components/PasswordModal.vue';
+import PinLockScreen from './components/PinLockScreen.vue';
+import ActivationScreen from './components/ActivationScreen.vue';
+import type { ActivationState } from 'main/activation';
+import type { PasswordResult } from 'src/utils/types';
+import { t } from 'fyo';
 import { RTL_LANGUAGES } from 'fyo/utils/consts';
 import { ModelNameEnum } from 'models/types';
 import { systemLanguageRef } from 'src/utils/refs';
@@ -64,6 +95,7 @@ import * as injectionKeys from './utils/injectionKeys';
 import { showDialog, showToast } from './utils/interactive';
 import { setLanguageMap } from './utils/language';
 import { updateConfigFiles } from './utils/misc';
+import type { ConfigFile } from 'fyo/core/types';
 import { updatePrintTemplates } from './utils/printTemplates';
 import { Search } from './utils/search';
 import { Shortcuts } from './utils/shortcuts';
@@ -90,6 +122,9 @@ export default defineComponent({
     SetupWizard,
     DatabaseSelector,
     WindowsTitleBar,
+    PasswordModal,
+    PinLockScreen,
+    ActivationScreen,
   },
   setup() {
     const keys = useKeys();
@@ -122,11 +157,39 @@ export default defineComponent({
       dbPath: '',
       companyName: '',
       darkMode: false,
+      activation: null,
+      activationDone: null,
+      pinLocked: false,
+      pinLength: 4,
+      lastActivity: Date.now(),
+      idleTimer: 0,
+      unlock: {
+        open: false,
+        busy: false,
+        error: '',
+        shopName: '',
+        filePath: '',
+        resolve: null,
+      },
     } as {
       activeScreen: null | Screen;
       dbPath: string;
       companyName: string;
       darkMode: boolean | undefined;
+      activation: ActivationState | null;
+      activationDone: null | (() => void);
+      pinLocked: boolean;
+      pinLength: number;
+      lastActivity: number;
+      idleTimer: number;
+      unlock: {
+        open: boolean;
+        busy: boolean;
+        error: string;
+        shopName: string;
+        filePath: string;
+        resolve: null | ((ok: boolean) => void);
+      };
     };
   },
   computed: {
@@ -140,7 +203,12 @@ export default defineComponent({
     },
   },
   async mounted() {
+    this.startIdleWatch();
+    // Never keep the logo up for long, e.g. if a message needs an answer.
+    window.setTimeout(() => this.hideSplash(), 4000);
+    await this.ensureActivated();
     await this.setInitialScreen();
+    this.hideSplash();
     const darkMode = !!fyo.singles.SystemSettings?.darkMode;
     setDarkMode(darkMode);
     this.darkMode = darkMode;
@@ -176,6 +244,14 @@ export default defineComponent({
       )) as string;
       await this.setSearcher();
       updateConfigFiles(fyo);
+
+      // Ask the PIN when a shop opens (if a PIN is set).
+      await this.lockApp();
+
+      // Daily backup, quietly in the background.
+      if (filePath !== ':memory:') {
+        ipc.runAutoBackup(filePath).catch(() => undefined);
+      }
     },
     newDatabase() {
       this.activeScreen = Screen.SetupWizard;
@@ -187,10 +263,16 @@ export default defineComponent({
           title: this.t`Cannot open file`,
           type: 'error',
           detail: this
-            .t`Frappe Books does not have access to the selected file: ${filePath}`,
+            .t`Kadai360 does not have access to the selected file: ${filePath}`,
         });
 
         fyo.config.set('lastSelectedFilePath', null);
+        return;
+      }
+
+      if (filePath !== ':memory:' && !(await this.ensureUnlocked(filePath))) {
+        fyo.config.set('lastSelectedFilePath', null);
+        await this.showDbSelector();
         return;
       }
 
@@ -200,6 +282,129 @@ export default defineComponent({
         await handleErrorWithDialog(error, undefined, true, true);
         await this.showDbSelector();
       }
+    },
+    /** Waits on the activation screen until a valid key is entered. */
+    async ensureActivated() {
+      const state = await ipc.getActivation();
+      if (state.status === 'active') {
+        this.remindRenewal(state);
+        return;
+      }
+
+      this.hideSplash();
+      this.activation = state;
+      await new Promise<void>((resolve) => (this.activationDone = resolve));
+    },
+    onActivated(state: ActivationState) {
+      this.activation = state;
+      showToast({
+        type: 'success',
+        message: t`Kadai360 is activated until ${state.expiresOn}`,
+      });
+      this.activationDone?.();
+    },
+    remindRenewal(state: ActivationState) {
+      if (!state.remind) {
+        return;
+      }
+
+      showToast({
+        type: 'warning',
+        message: t`Your Kadai360 plan ends in ${state.daysLeft} days (${state.expiresOn}). Please renew it.`,
+        duration: 'very_long',
+      });
+    },
+    async lockApp() {
+      const { enabled, length } = await ipc.getPinSettings();
+      if (!enabled || this.activeScreen !== Screen.Desk) {
+        return;
+      }
+
+      this.pinLength = length;
+      this.pinLocked = true;
+    },
+    noteActivity() {
+      this.lastActivity = Date.now();
+    },
+    startIdleWatch() {
+      const note = () => this.noteActivity();
+      for (const name of ['mousemove', 'mousedown', 'keydown', 'wheel']) {
+        window.addEventListener(name, note, { passive: true });
+      }
+
+      this.idleTimer = window.setInterval(async () => {
+        if (this.pinLocked || this.activeScreen !== Screen.Desk) {
+          return;
+        }
+
+        const { enabled, minutes } = await ipc.getPinSettings();
+        if (enabled && Date.now() - this.lastActivity > minutes * 60_000) {
+          await this.lockApp();
+        }
+      }, 20_000);
+
+      // Computer went to sleep or its screen was locked.
+      ipc.registerLockAppListener(() => {
+        this.lockApp().catch(() => undefined);
+      });
+    },
+    hideSplash() {
+      const splash = document.getElementById('splash');
+      if (!splash || splash.dataset.hiding) {
+        return;
+      }
+      splash.dataset.hiding = '1';
+
+      // Show the logo for at least 1.8 seconds from start.
+      const wait = Math.max(0, 1800 - performance.now());
+      window.setTimeout(() => {
+        splash.style.opacity = '0';
+        window.setTimeout(() => splash.remove(), 450);
+      }, wait);
+    },
+    /** Asks for the password of a locked shop. Resolves false on cancel. */
+    async ensureUnlocked(filePath: string): Promise<boolean> {
+      const state = await ipc.getShopLockState(filePath);
+      if (!state.needsPassword) {
+        return true;
+      }
+
+      const files = fyo.config.get('files', []) as ConfigFile[];
+      this.unlock.shopName =
+        files.find((f) => f.dbPath === filePath)?.companyName ?? '';
+      this.unlock.filePath = filePath;
+      this.unlock.error = '';
+      this.hideSplash();
+      this.unlock.busy = false;
+      this.unlock.open = true;
+
+      return await new Promise<boolean>((resolve) => {
+        this.unlock.resolve = resolve;
+      });
+    },
+    async submitUnlock(result: PasswordResult) {
+      this.unlock.busy = true;
+      this.unlock.error = '';
+      const ok = await ipc.unlockShop(
+        this.unlock.filePath,
+        result.current,
+        result.remember
+      );
+      this.unlock.busy = false;
+
+      if (!ok) {
+        this.unlock.error = this.t`Wrong password. Please try again.`;
+        return;
+      }
+
+      this.unlock.open = false;
+      this.unlock.resolve?.(true);
+      this.unlock.resolve = null;
+    },
+    cancelUnlock() {
+      this.unlock.open = false;
+      this.unlock.resolve?.(false);
+      this.unlock.resolve = null;
     },
     async setupComplete(setupWizardOptions: SetupWizardOptions): Promise<void> {
       const companyName = setupWizardOptions.companyName;

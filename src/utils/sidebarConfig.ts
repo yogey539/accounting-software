@@ -316,7 +316,7 @@ function getCompleteSidebar(): SidebarConfig {
         {
           label: t`Tax Templates`,
           name: 'taxes',
-          route: '/list/Tax',
+          route: `/list/Tax/${t`Tax Templates`}`,
           schemaName: 'Tax',
         },
         {
@@ -336,6 +336,11 @@ function getCompleteSidebar(): SidebarConfig {
           route: `/list/CustomForm/${t`Customize Form`}`,
           hidden: () =>
             !fyo.singles.AccountingSettings?.enableFormCustomization,
+        },
+        {
+          label: t`Backup & Restore`,
+          name: 'backup',
+          route: '/backup',
         },
         {
           label: t`Settings`,

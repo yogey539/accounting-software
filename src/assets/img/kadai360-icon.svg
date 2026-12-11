@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6ECFA"/><stop offset="1" stop-color="#BFCBEE"/></linearGradient></defs>
+<rect width="512" height="512" rx="114" fill="url(#g)"/>
+<g transform="rotate(-10 256 232)"><path d="M60 232 A196 84 0 0 1 452 232" fill="none" stroke="#6F8AD3" stroke-width="15" stroke-linecap="round"/></g>
+<text x="256" y="272" text-anchor="middle" font-family="Futura" font-weight="700" font-style="normal" font-size="122" fill="#2A3866">Kadai</text>
+<g transform="rotate(-10 256 232)"><path d="M452 232 A196 84 0 0 1 104 286" fill="none" stroke="#6F8AD3" stroke-width="15" stroke-linecap="round"/>
+<path d="M80 266 L122 276 L96 308 Z" fill="#6F8AD3" stroke="#6F8AD3" stroke-width="6" stroke-linejoin="round"/></g>
+<text x="256" y="420" text-anchor="middle" font-family="Futura" font-weight="700" font-style="normal" font-size="86" fill="#5470C2" letter-spacing="2">360°</text></svg>

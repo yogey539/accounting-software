@@ -6,15 +6,26 @@
         flex-1
         overflow-y-auto overflow-x-hidden
         custom-scroll custom-scroll-thumb1
+        bg-gray-50
+        dark:bg-gray-890
       "
     >
-      <div
-        v-for="section in sections"
-        :key="section.label"
-        class="p-4 border-b dark:border-gray-800"
-      >
-        <h2 class="font-medium dark:text-gray-25">{{ section.label }}</h2>
-        <div class="flex mt-4 gap-4">
+      <div v-for="section in sections" :key="section.label" class="p-4 pb-2">
+        <h2
+          class="
+            text-lg
+            font-bold
+            text-blue-900
+            dark:text-gray-25
+            flex
+            items-center
+            gap-2
+          "
+        >
+          <span class="w-1.5 h-5 rounded-full bg-blue-500"></span>
+          {{ section.label }}
+        </h2>
+        <div class="flex mt-3 gap-4">
           <div
             v-for="item in section.items"
             :key="item.label"
@@ -24,52 +35,66 @@
               class="
                 flex flex-col
                 justify-between
-                h-40
+                h-44
                 p-4
                 border
-                dark:border-gray-800 dark:text-gray-50
-                rounded-lg
+                rounded-xl
+                shadow-sm
+                transition-shadow
+                hover:shadow-md
+                dark:border-gray-800 dark:text-gray-50 dark:bg-gray-875
               "
-              @mouseenter="() => (activeCard = item.key)"
-              @mouseleave="() => (activeCard = null)"
+              :class="
+                isCompleted(item)
+                  ? 'bg-green-50 border-green-300'
+                  : 'bg-white border-blue-200'
+              "
             >
               <div>
-                <component
-                  :is="getIconComponent(item)"
-                  v-show="activeCard !== item.key && !isCompleted(item)"
-                  class="mb-4"
-                />
-                <Icon
-                  v-show="isCompleted(item)"
-                  name="green-check"
-                  size="24"
-                  class="w-5 h-5 mb-4"
-                />
-                <h3 class="font-medium">{{ item.label }}</h3>
-                <p class="mt-2 text-sm text-gray-800 dark:text-gray-400">
+                <div class="flex items-center gap-3 mb-2">
+                  <span
+                    class="
+                      w-9
+                      h-9
+                      rounded-lg
+                      flex
+                      items-center
+                      justify-center
+                      flex-shrink-0
+                    "
+                    :class="isCompleted(item) ? 'bg-green-100' : 'bg-blue-100'"
+                  >
+                    <feather-icon
+                      :name="isCompleted(item) ? 'check' : 'arrow-right'"
+                      class="w-5 h-5"
+                      :class="
+                        isCompleted(item) ? 'text-green-700' : 'text-blue-600'
+                      "
+                    />
+                  </span>
+                  <h3 class="font-semibold text-blue-900 dark:text-gray-25">
+                    {{ item.label }}
+                  </h3>
+                </div>
+                <p class="text-sm text-gray-700 dark:text-gray-400">
                   {{ item.description }}
                 </p>
               </div>
-              <div
-                v-show="activeCard === item.key && !isCompleted(item)"
-                class="flex mt-2 overflow-hidden"
-              >
+              <div class="flex mt-2">
                 <Button
-                  v-if="item.action"
+                  v-if="item.action && !isCompleted(item)"
                   class="leading-tight text-base"
                   type="primary"
                   @click="handleAction(item)"
                 >
                   {{ t`Set Up` }}
                 </Button>
-                <Button
-                  v-if="item.documentation"
-                  class="leading-tight text-base"
-                  :class="{ 'ms-4': item.action }"
-                  @click="handleDocumentation(item)"
+                <span
+                  v-else-if="isCompleted(item)"
+                  class="text-sm font-semibold text-green-700"
                 >
-                  {{ t`Documentation` }}
-                </Button>
+                  {{ t`Done` }}
+                </span>
               </div>
             </div>
           </div>
@@ -96,7 +121,6 @@ export default defineComponent({
   components: {
     PageHeader,
     Button,
-    Icon,
   },
   props: {
     darkMode: { type: Boolean, default: false },
@@ -112,10 +136,8 @@ export default defineComponent({
     await this.checkForCompletedTasks();
   },
   methods: {
-    async handleDocumentation({ key, documentation }: ListItem) {
-      if (documentation) {
-        ipc.openLink(documentation);
-      }
+    async handleDocumentation({ key }: ListItem) {
+      // Outside help pages are not opened; Kadai360 has its own page help.
 
       switch (key) {
         case 'Opening Balances':

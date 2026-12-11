@@ -8,6 +8,8 @@ import { Version } from 'utils/version';
 import { getSchemas } from '../../schemas';
 import { databaseMethodSet, unlinkIfExists } from '../helpers';
 import patches from '../patches';
+import { moveInlineAttachments } from './attachments';
+import { copyShopFile, openShopFile } from './cipher';
 import { BespokeQueries } from './bespoke';
 import DatabaseCore from './core';
 import { runPatches } from './runPatch';
@@ -37,6 +39,7 @@ export class DatabaseManager extends DatabaseDemuxBase {
   async connectToDatabase(dbPath: string, countryCode?: string) {
     countryCode = await this._connect(dbPath, countryCode);
     await this.#migrate();
+    await this.#moveInlineAttachments();
     return countryCode;
   }
 
@@ -44,6 +47,7 @@ export class DatabaseManager extends DatabaseDemuxBase {
     countryCode ??= await DatabaseCore.getCountryCode(dbPath);
     this.db = new DatabaseCore(dbPath);
     await this.db.connect();
+    await this.#checkHealth();
     await this.setRawCustomFields();
     const schemaMap = getSchemas(countryCode, this.rawCustomFields);
     this.db.setSchemaMap(schemaMap);
@@ -179,6 +183,48 @@ export class DatabaseManager extends DatabaseDemuxBase {
     return !query.length;
   }
 
+  /** Moves photos/files stored inside the database out to files. */
+  async #moveInlineAttachments() {
+    if (!this.db || process.env.IS_TEST) {
+      return;
+    }
+
+    try {
+      const found = await moveInlineAttachments(
+        this.db,
+        this.db.schemaMap,
+        true
+      );
+      if (!found) {
+        return;
+      }
+
+      await this.#createBackup();
+      await moveInlineAttachments(this.db, this.db.schemaMap);
+    } catch (err) {
+      // Attachments keep working from inside the database if this fails.
+      console.error('Could not move attachments to files', err);
+    }
+  }
+
+  async #checkHealth() {
+    if (!this.db || this.db.dbPath === ':memory:') {
+      return;
+    }
+
+    const rows = (await this.db.knex!.raw('PRAGMA quick_check')) as {
+      quick_check: string;
+    }[];
+    const result = rows?.[0]?.quick_check;
+    if (result && result !== 'ok') {
+      await this.db.close();
+      this.db = undefined;
+      throw new DatabaseError(
+        'Your shop file has a problem and cannot be opened safely. Please restore it from a backup.'
+      );
+    }
+  }
+
   async #createBackup() {
     const { dbPath } = this.db ?? {};
     if (!dbPath || process.env.IS_TEST) {
@@ -190,8 +236,8 @@ export class DatabaseManager extends DatabaseDemuxBase {
       return;
     }
 
-    const db = this.getDriver();
-    await db?.backup(backupPath).then(() => db.close());
+    // Keeps a locked shop's copy locked (see cipher.ts).
+    await copyShopFile(dbPath, backupPath);
   }
 
   async #getBackupFilePath() {
@@ -205,7 +251,21 @@ export class DatabaseManager extends DatabaseDemuxBase {
       fileName = fileName.slice(0, -6);
     }
 
-    const backupFolder = path.join(path.dirname(dbPath), 'backups');
+    let backupFolder = path.join(path.dirname(dbPath), 'backups');
+
+    // Shops in safe storage (<data>/shops/<shop>/shop.db) keep their
+    // backups in <data>/backups/<shop>/before-change.
+    const shopFolder = path.dirname(dbPath);
+    const shopsRoot = path.dirname(shopFolder);
+    if (path.basename(shopsRoot) === 'shops') {
+      fileName = path.basename(shopFolder);
+      backupFolder = path.join(
+        path.dirname(shopsRoot),
+        'backups',
+        path.basename(shopFolder),
+        'before-change'
+      );
+    }
     const date = new Date().toISOString().split('T')[0];
     const version = await this.#getAppVersion();
     const backupFile = `${fileName}_${version}_${date}.books.db`;
@@ -232,7 +292,7 @@ export class DatabaseManager extends DatabaseDemuxBase {
       return null;
     }
 
-    return BetterSQLite3(dbPath, { readonly: true });
+    return openShopFile(dbPath, { readonly: true });
   }
 }
 

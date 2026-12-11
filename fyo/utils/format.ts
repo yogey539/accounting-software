@@ -2,7 +2,7 @@ import { Fyo } from 'fyo';
 import { Doc } from 'fyo/model/doc';
 import { DateTime } from 'luxon';
 import { Field, FieldType, FieldTypeEnum } from 'schemas/types';
-import { getIsNullOrUndef, safeParseFloat, titleCase } from 'utils';
+import { getIsNullOrUndef, safeParseFloat } from 'utils';
 import { isPesa } from '.';
 import {
   DEFAULT_CURRENCY,
@@ -44,7 +44,8 @@ export function format(
   }
 
   if (field.fieldtype === FieldTypeEnum.Check) {
-    return titleCase(Boolean(value).toString());
+    // Plain words instead of True / False.
+    return value ? fyo.t`Yes` : fyo.t`No`;
   }
 
   if (getIsNullOrUndef(value)) {
@@ -78,7 +79,13 @@ function formatDatetime(value: unknown, fyo: Fyo): string {
     return '';
   }
 
-  const formattedDatetime = dateTime.toFormat(`${dateFormat} HH:mm:ss`);
+  // Most bills are saved at midnight: show only the date then, and
+  // otherwise a simple 12-hour time without seconds.
+  const isMidnight =
+    dateTime.hour === 0 && dateTime.minute === 0 && dateTime.second === 0;
+  const formattedDatetime = isMidnight
+    ? dateTime.toFormat(dateFormat)
+    : dateTime.toFormat(`${dateFormat}, h:mm a`);
 
   if (value === 'Invalid DateTime') {
     return '';

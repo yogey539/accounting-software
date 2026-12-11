@@ -7,9 +7,9 @@
           inner
           text-gray-900
           dark:text-gray-25
-          shadow-lg
-          px-3
-          py-2
+          shadow-xl
+          px-4
+          py-3
           flex
           items-center
           mb-3
@@ -17,8 +17,8 @@
           z-30
           bg-white
           dark:bg-gray-850
-          rounded-lg
-          border
+          rounded-xl
+          border border-s-4
         "
         :class="[config.containerBorder]"
         style="pointer-events: auto"

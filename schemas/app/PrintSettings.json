@@ -42,8 +42,12 @@
       "label": "Color",
       "placeholder": "Select Color",
       "fieldtype": "Color",
-      "default": "#112B42",
+      "default": "#364987",
       "options": [
+        {
+          "label": "Kadai Blue",
+          "value": "#364987"
+        },
         {
           "label": "Red",
           "value": "#f56565"

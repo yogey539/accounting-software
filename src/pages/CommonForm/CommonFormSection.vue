@@ -6,7 +6,18 @@
       :class="[collapsed ? '' : 'mb-4', collapsible ? 'cursor-pointer' : '']"
       @click="toggleCollapsed"
     >
-      <h2 class="text-base text-gray-900 dark:text-gray-25 font-semibold">
+      <h2
+        class="
+          text-base
+          text-blue-900
+          dark:text-gray-25
+          font-bold
+          flex
+          items-center
+          gap-2
+        "
+      >
+        <span class="w-1.5 h-5 rounded-full bg-blue-500"></span>
         {{ title }}
       </h2>
       <feather-icon

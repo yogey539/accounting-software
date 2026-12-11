@@ -129,7 +129,7 @@
       "label": "Sales Quote Print Template",
       "fieldtype": "Link",
       "target": "PrintTemplate",
-      "default": "Business - Quote",
+      "default": "Kadai360 - Quote",
       "section": "Print Templates"
     },
     {
@@ -137,7 +137,7 @@
       "label": "Sales Invoice Print Template",
       "fieldtype": "Link",
       "target": "PrintTemplate",
-      "default": "Business - Sales Invoice",
+      "default": "Kadai360 - Sales Invoice",
       "section": "Print Templates"
     },
     {
@@ -145,7 +145,7 @@
       "label": "Purchase Invoice Print Template",
       "fieldtype": "Link",
       "target": "PrintTemplate",
-      "default": "Business - Purchase Invoice",
+      "default": "Kadai360 - Purchase Invoice",
       "section": "Print Templates"
     },
     {

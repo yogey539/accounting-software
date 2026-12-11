@@ -6,6 +6,9 @@
       h-full
       overflow-auto
       w-quick-edit
+      flex-shrink-0
+      border-s border-blue-200
+      shadow-xl
       bg-white
       dark:bg-gray-850
     "

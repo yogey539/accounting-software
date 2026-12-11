@@ -9,9 +9,9 @@
         class="
           bg-white
           dark:bg-gray-850
-          rounded-lg
+          rounded-2xl
           shadow-2xl
-          border
+          border border-blue-200
           dark:border-gray-800
           overflow-hidden
           inner

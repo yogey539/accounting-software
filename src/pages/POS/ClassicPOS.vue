@@ -82,19 +82,19 @@
     />
 
     <div
-      class="bg-gray-25 dark:bg-gray-875 grid grid-cols-12 gap-2 p-4"
+      class="bg-gray-50 dark:bg-gray-875 grid grid-cols-12 gap-2 p-4"
       style="height: calc(100vh - var(--h-row-largest))"
     >
       <div
         class="
           col-span-5
           bg-white
-          border
-          rounded-md
+          border border-blue-200
+          rounded-xl
           dark:border-gray-800 dark:bg-gray-850
         "
       >
-        <div class="rounded-md p-4 col-span-5">
+        <div class="rounded-xl p-4 col-span-5">
           <div class="flex gap-x-2">
             <!-- Item Search -->
             <MultiLabelLink
@@ -166,8 +166,8 @@
             class="
               p-4
               bg-white
-              border
-              rounded-md
+              border border-blue-200
+              rounded-xl
               grow
               h-full
               dark:border-gray-800 dark:bg-gray-850
@@ -199,8 +199,8 @@
             class="
               p-3
               bg-white
-              border
-              rounded-md
+              border border-blue-200
+              rounded-xl
               dark:border-gray-800 dark:bg-gray-850
             "
           >

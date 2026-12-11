@@ -2,13 +2,13 @@
   <div
     class="
       flex
-      bg-gray-25
+      bg-gray-50
       dark:bg-gray-875
       overflow-x-auto
       custom-scroll custom-scroll-thumb1
     "
   >
-    <div class="flex flex-1 flex-col">
+    <div class="flex flex-1 flex-col min-h-0 min-w-0">
       <!-- Page Header (Title, Buttons, etc) -->
       <PageHeader
         v-if="showHeader"
@@ -27,15 +27,16 @@
         class="
           flex flex-col
           self-center
-          h-full
+          flex-1
+          min-h-0
           overflow-auto
           bg-white
           dark:bg-gray-890
         "
         :class="
           useFullWidth
-            ? 'w-full border-t dark:border-gray-800'
-            : 'w-form border dark:border-gray-800 rounded-lg shadow-lg mb-4 mx-4'
+            ? 'w-full border-t border-blue-200 dark:border-gray-800'
+            : 'w-form border border-blue-200 dark:border-gray-800 rounded-2xl shadow-md my-4 mx-4'
         "
       >
         <slot name="body" />

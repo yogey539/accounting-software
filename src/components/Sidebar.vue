@@ -6,7 +6,7 @@
       flex
       justify-between
       flex-col
-      bg-gray-25
+      bg-blue-100
       dark:bg-gray-900
       relative
     "
@@ -14,14 +14,26 @@
       'window-drag': platform !== 'Windows',
     }"
   >
-    <div>
-      <!-- Company name -->
-      <div
-        class="px-4 flex flex-row items-center justify-between mb-4"
+    <div
+      class="
+        flex-1
+        min-h-0
+        overflow-y-auto overflow-x-hidden
+        custom-scroll custom-scroll-thumb1
+        window-no-drag
+      "
+    >
+      <!-- App logo -->
+      <AppLogo
+        :size="40"
+        class="px-4"
         :class="
           platform === 'Mac' && languageDirection === 'ltr' ? 'mt-10' : 'mt-2'
         "
-      >
+      />
+
+      <!-- Company name -->
+      <div class="px-4 flex flex-row items-center justify-between mb-4 mt-3">
         <h6
           data-testid="company-name"
           class="
@@ -38,39 +50,55 @@
       </div>
 
       <!-- Sidebar Items -->
-      <div v-for="group in groups" :key="group.label">
+      <div v-for="group in groups" :key="group.label" class="px-2">
         <div
           class="
-            px-4
+            mx-1
+            px-2
+            my-0.5
             flex
             items-center
+            gap-3
             cursor-pointer
-            hover:bg-gray-100
-            dark:hover:bg-gray-875
-            h-10
+            rounded-xl
+            h-11
+            transition-colors
           "
           :class="
             isGroupActive(group) && !group.items
-              ? 'bg-gray-100 dark:bg-gray-875 border-s-4 border-gray-800 dark:border-gray-100'
-              : ''
+              ? 'bg-white shadow-sm dark:bg-gray-875'
+              : 'hover:bg-blue-200 dark:hover:bg-gray-875'
           "
+          role="button"
+          tabindex="0"
+          :aria-current="isGroupActive(group) ? 'page' : undefined"
           @click="routeToSidebarItem(group)"
+          @keydown.enter="routeToSidebarItem(group)"
         >
-          <Icon
-            class="flex-shrink-0"
-            :name="group.icon"
-            :size="group.iconSize || '18'"
-            :height="group.iconHeight ?? 0"
-            :active="!!isGroupActive(group)"
-            :darkMode="darkMode"
-            :class="isGroupActive(group) && !group.items ? '-ms-1' : ''"
-          />
+          <span
+            class="
+              w-8
+              h-8
+              rounded-lg
+              flex
+              items-center
+              justify-center
+              flex-shrink-0
+            "
+            :style="{ background: menuIcon(group.icon).bg }"
+          >
+            <feather-icon
+              :name="menuIcon(group.icon).name"
+              class="w-4 h-4"
+              :style="{ color: menuIcon(group.icon).fg }"
+            />
+          </span>
           <div
-            class="ms-2 text-lg text-gray-700"
+            class="text-base"
             :class="
-              isGroupActive(group) && !group.items
-                ? 'text-gray-900 dark:text-gray-25'
-                : 'dark:text-gray-300'
+              isGroupActive(group)
+                ? 'font-semibold text-blue-900 dark:text-gray-25'
+                : 'text-gray-700 dark:text-gray-300'
             "
           >
             {{ group.label }}
@@ -78,55 +106,45 @@
         </div>
 
         <!-- Expanded Group -->
-        <div v-if="group.items && isGroupActive(group)">
+        <div
+          v-if="group.items && isGroupActive(group)"
+          class="ms-7 my-1 ps-3 border-s-2 border-blue-300 dark:border-gray-800"
+        >
           <div
             v-for="item in group.items"
             :key="item.label"
             class="
               text-base
-              h-10
-              ps-10
+              h-9
+              px-3
+              my-0.5
+              rounded-lg
               cursor-pointer
               flex
               items-center
-              hover:bg-gray-100
-              dark:hover:bg-gray-875
+              transition-colors
             "
             :class="
               isItemActive(item)
-                ? 'bg-gray-100 dark:bg-gray-875 text-gray-900 dark:text-gray-100 border-s-4 border-gray-800 dark:border-gray-100'
-                : 'text-gray-700 dark:text-gray-400'
+                ? 'bg-white shadow-sm font-semibold text-blue-900 dark:bg-gray-875 dark:text-gray-100'
+                : 'text-gray-700 hover:bg-blue-200 dark:text-gray-400 dark:hover:bg-gray-875'
             "
+            role="button"
+            tabindex="0"
+            :aria-current="isItemActive(item) ? 'page' : undefined"
             @click="routeToSidebarItem(item)"
+            @keydown.enter="routeToSidebarItem(item)"
           >
-            <p :style="isItemActive(item) ? 'margin-left: -4px' : ''">
-              {{ item.label }}
-            </p>
+            <p>{{ item.label }}</p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Report Issue and DB Switcher -->
+    <!-- Shortcuts and DB Switcher -->
     <div class="window-no-drag flex flex-col gap-2 py-2 px-4">
-      <button
-        class="
-          flex
-          text-sm text-gray-600
-          dark:text-gray-500
-          hover:text-gray-800
-          dark:hover:text-gray-400
-          gap-1
-          items-center
-        "
-        @click="openDocumentation"
-      >
-        <feather-icon name="help-circle" class="h-4 w-4 flex-shrink-0" />
-        <p>
-          {{ t`Help` }}
-        </p>
-      </button>
-
+      <!-- Language (Tamil / English), set once so kept at the bottom -->
+      <LanguageSwitch />
       <button
         class="
           flex
@@ -159,33 +177,6 @@
         <feather-icon name="database" class="h-4 w-4 flex-shrink-0" />
         <p>{{ t`Change DB` }}</p>
       </button>
-
-      <button
-        class="
-          flex
-          text-sm text-gray-600
-          dark:text-gray-500
-          hover:text-gray-800
-          dark:hover:text-gray-400
-          gap-1
-          items-center
-        "
-        @click="() => reportIssue()"
-      >
-        <feather-icon name="flag" class="h-4 w-4 flex-shrink-0" />
-        <p>
-          {{ t`Report Issue` }}
-        </p>
-      </button>
-
-      <p
-        v-if="showDevMode"
-        class="text-xs text-gray-500 select-none cursor-pointer"
-        @click="showDevMode = false"
-        title="Open dev tools with Ctrl+Shift+I"
-      >
-        dev mode
-      </p>
     </div>
 
     <!-- Hide Sidebar Button -->
@@ -196,16 +187,21 @@
         end-0
         text-gray-600
         dark:text-gray-500
-        hover:bg-gray-100
+        hover:bg-blue-200
         dark:hover:bg-gray-875
         rounded
         p-1
         m-4
-        rtl-rotate-180
+        flex
+        items-center
+        gap-1
+        text-xs
       "
+      :title="t`Hide the left menu`"
       @click="() => toggleSidebar()"
     >
-      <feather-icon name="chevrons-left" class="w-4 h-4" />
+      <feather-icon name="chevrons-left" class="w-4 h-4 rtl-rotate-180" />
+      {{ t`Hide` }}
     </button>
 
     <Modal :open-modal="viewShortcuts" @closemodal="viewShortcuts = false">
@@ -214,16 +210,15 @@
   </div>
 </template>
 <script lang="ts">
-import { reportIssue } from 'src/errorHandling';
 import { fyo } from 'src/initFyo';
 import { languageDirectionKey, shortcutsKey } from 'src/utils/injectionKeys';
-import { docsPathRef } from 'src/utils/refs';
 import { getSidebarConfig } from 'src/utils/sidebarConfig';
 import { SidebarConfig, SidebarItem, SidebarRoot } from 'src/utils/types';
 import { routeTo, toggleSidebar } from 'src/utils/ui';
 import { defineComponent, inject } from 'vue';
 import router from '../router';
-import Icon from './Icon.vue';
+import AppLogo from './AppLogo.vue';
+import LanguageSwitch from './LanguageSwitch.vue';
 import Modal from './Modal.vue';
 import ShortcutsHelper from './ShortcutsHelper.vue';
 
@@ -231,7 +226,8 @@ const COMPONENT_NAME = 'Sidebar';
 
 export default defineComponent({
   components: {
-    Icon,
+    AppLogo,
+    LanguageSwitch,
     Modal,
     ShortcutsHelper,
   },
@@ -251,13 +247,11 @@ export default defineComponent({
       groups: [],
       viewShortcuts: false,
       activeGroup: null,
-      showDevMode: false,
     } as {
       companyName: string;
       groups: SidebarConfig;
       viewShortcuts: boolean;
       activeGroup: null | SidebarRoot;
-      showDevMode: boolean;
     };
   },
   computed: {
@@ -280,20 +274,13 @@ export default defineComponent({
         this.toggleSidebar();
       }
     });
-    this.shortcuts?.set(COMPONENT_NAME, ['F1'], () => this.openDocumentation());
-
-    this.showDevMode = this.fyo.store.isDevelopment;
   },
   unmounted() {
     this.shortcuts?.delete(COMPONENT_NAME);
   },
   methods: {
     routeTo,
-    reportIssue,
     toggleSidebar,
-    openDocumentation() {
-      ipc.openLink('https://docs.frappe.io/' + docsPathRef.value);
-    },
     setActiveGroup() {
       const { fullPath } = this.$router.currentRoute.value;
       const fallBackGroup = this.activeGroup;
@@ -315,10 +302,36 @@ export default defineComponent({
             if (activeItem.length) {
               return true;
             }
+
+            // An open entry (eg. /edit/SalesInvoice/..) belongs to the group
+            // whose list shows that kind of entry
+            const schemaName = this.$route.params?.schemaName;
+            if (
+              schemaName &&
+              g.items.some((i) => i.schemaName === schemaName)
+            ) {
+              return true;
+            }
           }
         }) ??
         fallBackGroup ??
         this.groups[0];
+    },
+    menuIcon(key: string): { name: string; bg: string; fg: string } {
+      const map: Record<string, [string, string, string]> = {
+        general: ['flag', '#FDE8D7', '#C2570C'],
+        dashboard: ['home', '#DCE3F6', '#364987'],
+        sales: ['shopping-bag', '#D9F2E6', '#1F7A52'],
+        purchase: ['truck', '#FCE7D6', '#B45309'],
+        'common-entries': ['layers', '#E6E0F8', '#5B43B0'],
+        reports: ['bar-chart-2', '#D7EEF8', '#0E6A8C'],
+        gst: ['percent', '#FBE1E6', '#B3264A'],
+        inventory: ['package', '#F6ECCB', '#8A6A0A'],
+        pos: ['monitor', '#D9F0EE', '#0F766E'],
+        settings: ['settings', '#E5E8EF', '#4B5263'],
+      };
+      const [name, bg, fg] = map[key] ?? ['circle', '#DCE3F6', '#364987'];
+      return { name, bg, fg };
     },
     isItemActive(item: SidebarItem) {
       const { path: currentRoute, params } = this.$route;

@@ -78,6 +78,14 @@ export async function unlinkIfExists(filePath: unknown) {
     return false;
   }
 
+  // Remove SQLite's side files too, so a stale journal is never applied
+  // to a new file created at the same path.
+  for (const suffix of ['-wal', '-shm', '-journal']) {
+    if (await checkFileAccess(filePath + suffix)) {
+      await fs.unlink(filePath + suffix);
+    }
+  }
+
   const exists = await checkFileAccess(filePath);
   if (exists) {
     await fs.unlink(filePath);

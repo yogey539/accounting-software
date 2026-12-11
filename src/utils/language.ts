@@ -5,26 +5,14 @@ import { systemLanguageRef } from './refs';
 
 // Language: Language Code in books/translations
 export const languageCodeMap: Record<string, string> = {
-  Arabic: 'ar',
-  Catalan: 'ca-ES',
-  Danish: 'da',
-  Dutch: 'nl',
   English: 'en',
-  French: 'fr',
-  German: 'de',
-  Gujarati: 'gu',
-  Hindi: 'hi',
-  Indonesian: 'id',
-  Korean: 'ko',
-  Nepali: 'np',
-  Persian: 'fa',
-  Portuguese: 'pt',
-  'Simplified Chinese': 'zh-CN',
-  'Traditional Chinese': 'zh-Hant',
-  Spanish: 'es',
-  Swedish: 'sv',
-  Albanian: 'sq',
-  Turkish: 'tr',
+  Tamil: 'ta',
+};
+
+// Name of each language written in that language, for the language switch
+export const languageNativeNames: Record<string, string> = {
+  English: 'English',
+  Tamil: 'தமிழ்',
 };
 
 export async function setLanguageMap(
@@ -40,10 +28,21 @@ export async function setLanguageMap(
 
   let success = true;
   if (code === 'en') {
-    setLanguageMapOnTranslationString(undefined);
+    /**
+     * English uses a small map (translations/en.csv) that swaps technical
+     * words for everyday ones, eg. "Submit" -> "Confirm". If it cannot be
+     * loaded the plain source text is used.
+     */
+    const loaded = await fetchAndSetLanguageMap('en', true);
+    if (!loaded) {
+      setLanguageMapOnTranslationString(undefined);
+    }
   } else {
     success = await fetchAndSetLanguageMap(code);
   }
+
+  // Tell screen readers which language the page is in
+  document.documentElement.lang = code;
 
   if (success && !usingDefault) {
     fyo.config.set('language', language);
@@ -68,8 +67,12 @@ function getLanguageCode(initLanguage: string, oldLanguage: string) {
   return { code, language, usingDefault };
 }
 
-async function fetchAndSetLanguageMap(code: string) {
+async function fetchAndSetLanguageMap(code: string, quiet = false) {
   const { success, message, languageMap } = await ipc.getLanguageMap(code);
+
+  if (!success && quiet) {
+    return false;
+  }
 
   if (!success) {
     const { showToast } = await import('src/utils/interactive');
