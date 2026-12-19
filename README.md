@@ -1,196 +1,198 @@
-> [!IMPORTANT]  
-> **This repo, Electron/Vue variant of Books has reached its end of life and is superseded by [Frappe Books](https://github.com/frappe/frappe-books).** [Read more](https://github.com/frappe/books/issues/1566)
+# Kadai360
 
-<div align="center" markdown="1">
-<br/>
+Simple, offline billing and accounting for small shops, in Tamil and English.
+Kadai360 is a desktop app (Electron + Vue) that runs on Mac, Windows and Linux.
 
-<img src="https://frappe.io/files/books.png" alt="Frappe Books logo" width="80"/>
+## Contents
 
-<br/>
+- [What you need](#what-you-need)
+- [Run it while developing](#run-it-while-developing)
+- [Build the app](#build-the-app)
+  - [Mac](#mac)
+  - [Windows](#windows)
+  - [Linux](#linux)
+- [Where the files go](#where-the-files-go)
+- [Problems and fixes](#problems-and-fixes)
+- [License](#license)
 
-<h1>Frappe Books</h1>
+## What you need
 
-**Modern Accounting Made Simple**
+| Tool    | Version                    | Why                                                       |
+| ------- | -------------------------- | --------------------------------------------------------- |
+| Node.js | **22** (20 also works)     | Node 24 or newer breaks the `better-sqlite3` native build |
+| Yarn    | 1.22 (classic)             | Installs packages and runs the scripts                    |
+| Git     | any                        | To get the code                                           |
 
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/frappe/books)](https://github.com/frappe/books/releases)
-![Platforms](https://img.shields.io/badge/platform-mac%2C%20windows%2C%20linux-yellowgreen)
-[![Publish](https://github.com/frappe/books/actions/workflows/publish.yml/badge.svg)](https://github.com/frappe/books/actions/workflows/publish.yml)
-
-</div>
-
-<div align="center">
-<img src="https://user-images.githubusercontent.com/29507195/207267857-4ae48890-3fb2-4046-80cf-3256b46c72a0.png" alt="Frappe Books Preview"/>
-</div>
-<br />
-<div align="center">
-	<a href="https://frappe.io/books">Website</a>
-	-
-	<a href="https://docs.frappe.io/books">Documentation</a>
-</div>
-
-## Frappe Books
-
-Frappe Books is an open-source accounting software aimed at simplifying financial management for businesses. With its clean and user-friendly interface, it streamlines accounting tasks for small and medium-sized enterprises, offering a seamless solution for modern businesses to manage their finances with ease.
-
-<details>
-<summary>Screenshots</summary>
-<br/>
-<img  alt="Pos" src="https://github.com/user-attachments/assets/f75116b4-cf5f-45ee-9927-ba380fa56a46" />
-    <br/><br/>
-    <img  alt="General Ledger" src="https://github.com/user-attachments/assets/58d8bcdf-1576-4008-b010-7054fb64a12d" />
-    <br/><br/>
-    <img  alt="Profit and Loss" src="https://github.com/user-attachments/assets/11bd67d1-d808-496b-ac4d-ef68c18b9419" />
-
-</details>
-
-### Motivation
-
-Frappe Books addresses a market gap where small businesses face expensive, complex accounting tools. It offers an intuitive, open-source solution that combines simplicity with essential features, empowering businesses to manage finances effectively—even offline.
-
-### Key Features
-
-- **Dashboard**: Provides an overview of key financial data and performance metrics.
-- **Point of Sale**: Simplifies retail transactions with an integrated POS system for easy sales processing.
-- **Works Offline**: Enables users to continue working without an internet connection and sync later.
-- **Double-entry accounting**: Ensures accurate financial tracking by recording each transaction in two accounts.
-- **Entries**
-  - **Invoicing**: Allows businesses to create and manage professional invoices effortlessly.
-  - **Billing**: Billing processes by generating bills and tracking payments.
-  - **Payments**: Records and tracks payments received and made.
-  - **Journal Entries**: Records financial transactions in the general ledger with detailed notes and adjustments.
-- **Financial Reports**
-  - **General Ledger**: Centralized record of all financial transactions, providing a comprehensive view of accounts.
-  - **Profit and Loss Statement**: Summarizes revenues, costs, and expenses to show business profitability.
-  - **Balance Sheet**: Displays a company’s assets, liabilities, and equity at a specific point in time.
-  - **Trial Balance**: Verifies the accuracy of accounting records by ensuring that debits and credits are balanced.
-    <br/>
-
-### Under the Hood
-
-- **Vue.js**: In Frappe Books, Vue.js powers the front-end, enabling a reactive and component-based UI. It ensures seamless interactions and dynamic updates, giving users a modern, responsive experience.
-
-- **Electron**: Electron is used to package Frappe Books as a standalone desktop application, allowing it to run offline and provide a native-like experience across Windows, macOS, and Linux.
-
-- **SQLite**: Frappe Books uses SQLite as its local database. All financial data, transactions, and configurations are stored securely in an SQLite file on the user's machine.
-
-## Production Setup
-
-### Manual
-
-Download and install the latest release for your platform from the [releases
-page](https://github.com/frappe/books/releases) .
-
-### Using Homebrew (for MacOS and Linux)
-
-```zsh
-brew install --cask frappe-books
-```
-
-### Via Flatpak (Linux)
-
-<a href='https://flathub.org/apps/io.frappe.books'>
-    <img width='120' alt='Get it on Flathub' src='https://flathub.org/api/badge?locale=en'/>
-</a>
-
-## Development Setup
-
-### Pre-requisites
-
-To get the dev environment up and running you need to first set up Node.js `v20.18.1` and npm. For this, we suggest using
-[nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-Next, you will need to install [yarn](https://classic.yarnpkg.com/lang/en/docs/install/#mac-stable).
-
-### Clone and Run
-
-Once you are through the Pre-requisites, you can run the following commands to
-setup Frappe Books for development and building:
+On a Mac with Homebrew:
 
 ```bash
-# clone the repository
-git clone https://github.com/frappe/books.git
+brew install node@22 yarn
+```
 
-# change directory
-cd books
+`node@22` is installed "keg-only", so put it first on your `PATH` in every
+terminal you use for this project:
 
-# install dependencies
+```bash
+export PATH=/opt/homebrew/opt/node@22/bin:$PATH
+```
+
+Check it:
+
+```bash
+node -v   # should print v22.x
+```
+
+## Run it while developing
+
+```bash
+git clone <this-repo-url> accounting-software
+cd accounting-software
 yarn
-```
-
-To run Frappe Books in development mode (with hot reload, etc):
-
-```bash
-# start the electron app
 yarn dev
 ```
 
-**Note: First Boot**
+`yarn` installs everything and rebuilds `better-sqlite3` for Electron.
+`yarn dev` opens the app; the window shows up first and the screen fills in a
+few seconds later. Code changes reload by themselves.
 
-When you run `yarn dev` electron will run immediately but the UI will take a
-couple of seconds to render this because of how dev mode works. Each file is
-individually served by the dev server. And there are many files that have to be
-sent.
+## Build the app
 
-**Note: Debug Electron Main Process**
-
-When in dev mode electron runs with the `--inspect` flag which allows an
-external debugger to connect to port 5858. You can use chrome for this by
-visiting `chrome://inspect` while Frappe Books is running in dev mode.
-
-See more [here](https://www.electronjs.org/docs/latest/tutorial/debugging-main-process#external-debuggers).
-
-#### Build
-
-To build Frappe Books and create an installer:
+All builds use one command, `yarn build`, plus flags that pick the system and
+the chip type. Before the first build, create an empty `log_creds.txt` in the
+project folder (the build copies it into the app and stops if it is missing):
 
 ```bash
-# start the electron app
-yarn build
+touch log_creds.txt
 ```
 
-**Note: Build Target**
-By default the above command will build for your computer's operating system and
-architecture. To build for other environments (example: for linux from a windows
-computer) check the _Building_ section at
-[electron.build/cli](https://www.electron.build/cli).
+`--nosign` builds without a code-signing certificate. Kadai360 has no
+certificates yet, so use it for every build below. Unsigned apps work, but
+Mac and Windows show a warning the first time they are opened (see each
+section).
 
-So to build for linux you could use the `--linux` flag like so: `yarn build --linux`.
+The finished files land in `dist_electron/bundled/`.
 
-## Want to Just Try Out or Contribute?
+### Mac
 
-If you want to contribute to Frappe Books, please check our [Contribution Guidelines](https://github.com/frappe/books/blob/master/.github/CONTRIBUTING.md). There are many ways you can contribute even if you don't code:
+Build on a Mac.
 
-1. If you find any issues, no matter how small (even typos), you can [raise an issue](https://github.com/frappe/books/issues/new) to inform us.
-2. You can help us with language support by [contributing translations](https://github.com/frappe/books/wiki/Contributing-Translations).
-3. If you're an ardent user you can tell us what you would like to see.
-4. If you have accounting requirements, you can become an ardent user. 🙂
+```bash
+# Apple Silicon (M1, M2, M3, M4)
+yarn build --nosign --mac --arm64
 
-If you want to contribute code then you can fork this repo, make changes and raise a PR. ([see how to](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork))
+# Older Intel Macs
+yarn build --nosign --mac --x64
+```
 
-## Translation Contributors
+You get a `.dmg` (installer) and a `.zip` for each chip type, named like
+`Kadai360-v0.37.0-mac-arm64.dmg`.
 
-| Language              | Contributors                                                                                                                                                                                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Arabic                | [taha2002](https://github.com/taha2002), [Faridget](https://github.com/faridget), [Osama Muhammed](https://github.com/osama1998H)                                                                                                                 |
-| Albanian              | [xoniks](https://github.com/xoniks)                                                                                                                                                                                                               |
-| Catalan               | Dídac E. Jiménez                                                                                                                                                                                                                                  |
-| Chinese - Simplified  | [wcxu21](https://github.com/wcxu21), [wolone](https://github.com/wolone), [Ji Qu](https://github.com/winkidney)                                                                                                                                   |
-| Chinese - Traditional | [Ethan Deng](https://github.com/ethandengs)                                                                                                                                                                                                       |
-| Danish                | [Tummas Joensen](https://github.com/slang123)                                                                                                                                                                                                     |
-| Dutch                 | [RijckAlex](https://github.com/RijckAlex), [Stan M](https://github.com/stxm)                                                                                                                                                                      |
-| French                | [DeepL](https://www.deepl.com/), [mael-chouteau](https://github.com/mael-chouteau), [joandreux](https://github.com/joandreux)                                                                                                                     |
-| German                | [DeepL](https://www.deepl.com/), [barredterra](https://github.com/barredterra), [promexio](https://github.com/promexio), [C2H6-383](https://github.com/C2H6-383), [0xflotus](https://github.com/0xflotus), [Tim](https://github.com/Rocket-Quack) |
-| Gujarati              | [dhruvilxcode](https://github.com/dhruvilxcode), [4silvertooth](https://github.com/4silvertooth)                                                                                                                                                  |
-| Hindi                 | [bnsinghgit](https://github.com/bnsinghgit)                                                                                                                                                                                                       |
-| Indonesian            | [Aji Prakoso](https://github.com/jipraks)                                                                                                                                                                                                         |
-| Korean                | [Isaac-Kwon](https://github.com/Isaac-Kwon)                                                                                                                                                                                                       |
-| Portuguese            | [DeepL](https://www.deepl.com/), [Valdir Amaral](https://github.com/valdir-amaral)                                                                                                                                                                |
-| Spanish               | [talmax1124](https://github.com/talmax1124), [delbertf](https://github.com/delbertf), [Ignacio Chemes](https://github.com/ignaciochemes)                                                                                                          |
-| Swedish               | [papplo](https://github.com/papplo), [Crims-on](https://github.com/Crims-on)                                                                                                                                                                      |
-| Turkish               | Eyuq, [XTechnology-TR](https://github.com/XTechnology-TR)                                                                                                                                                                                         |
+**First open on a client's Mac:** because the app is not signed, macOS says it
+"cannot be opened". Right-click the app in Applications, choose **Open**, then
+**Open** again. If macOS says the app "is damaged", run this once in Terminal:
 
-## Learn and connect
+```bash
+xattr -cr /Applications/Kadai360.app
+```
 
-- [Telegram Group](https://t.me/frappebooks): Used for discussions and decisions regarding everything Frappe Books.
-- [GitHub Discussions](https://github.com/frappe/books/discussions): Used for discussions around a specific topic.
-- [Documentation](https://docs.frappe.io/books): Official documentation for more details.
+### Windows
+
+Build on Windows, or on a Mac (electron-builder downloads its own Wine the
+first time, so this takes longer).
+
+```bash
+# Installer for 64-bit Windows (what almost every shop PC needs)
+yarn build --nosign --win nsis --x64
+```
+
+Other options:
+
+```bash
+# Installer and portable .exe, 64-bit and 32-bit (the full set from the config)
+yarn build --nosign --win
+
+# Portable .exe only (no install, runs from a pen drive)
+yarn build --nosign --win portable --x64
+```
+
+You get `Kadai360-v0.37.0-windows-x64.exe`.
+
+**First open on a client's PC:** Windows SmartScreen says "Windows protected
+your PC". Click **More info**, then **Run anyway**.
+
+> **After building for Windows on a Mac, fix your dev setup.** The Windows
+> build swaps `node_modules/better-sqlite3` for the Windows version, so
+> `yarn dev` stops working on the Mac until you rebuild it:
+>
+> ```bash
+> npx electron-rebuild -f -w better-sqlite3
+> ```
+
+### Linux
+
+Build on a Linux machine (Ubuntu or similar). Building Linux packages from a
+Mac or Windows is not reliable because `.rpm` needs `rpmbuild` and the native
+database module must match Linux.
+
+Install the packaging tools once (Ubuntu / Debian):
+
+```bash
+sudo apt install rpm libarchive-tools
+```
+
+Then:
+
+```bash
+# All Linux packages from the config: .deb, .rpm and AppImage
+yarn build --nosign --linux
+
+# Only one kind, for a 64-bit PC
+yarn build --nosign --linux deb --x64
+yarn build --nosign --linux AppImage --x64
+yarn build --nosign --linux rpm --x64
+```
+
+Which file to give a client:
+
+- **`.deb`**: Ubuntu, Linux Mint, Debian. Install with
+  `sudo apt install ./Kadai360-v0.37.0-linux-amd64.deb`
+- **`.rpm`**: Fedora, RHEL. Install with `sudo dnf install ./Kadai360-*.rpm`
+- **`.AppImage`**: any Linux. Make it runnable with `chmod +x Kadai360-*.AppImage`,
+  then double-click it.
+
+## Where the files go
+
+| Folder                      | What is in it                                        |
+| --------------------------- | ---------------------------------------------------- |
+| `dist_electron/build/`      | Compiled app code (made by every build)              |
+| `dist_electron/bundled/`    | The installers to give to clients                    |
+| `dist_electron/bundled/*-unpacked/` | The app before it is packed, handy for testing |
+
+Each build empties both folders first, so copy any installer you want to keep
+somewhere else before the next build.
+
+To change the app name, icons or which packages are made, edit
+`electron-builder-config.mjs`. To change the version number shown in file
+names, edit `"version"` in `package.json`.
+
+To only compile the code without making installers:
+
+```bash
+yarn build --nopackage
+```
+
+## Problems and fixes
+
+| What you see                                              | Fix                                                                        |
+| --------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `better-sqlite3` fails to build, or a `yargs` ESM error   | You are on Node 24 or newer. Switch to Node 22 (see above) and run `yarn` again. |
+| "Electron failed to install correctly"                    | `cd node_modules/electron && node install.js && cd ../..`                  |
+| `yarn dev` crashes after a Windows or Linux build         | `npx electron-rebuild -f -w better-sqlite3`                                |
+| Build stops: `log_creds.txt` not found                    | `touch log_creds.txt`                                                      |
+| Windows build on Mac is stuck on "downloading wine"       | Leave it running the first time; later builds reuse it.                   |
+
+## License
+
+Kadai360 is free software under the GNU Affero General Public License v3.0;
+see [LICENSE](LICENSE). It is built on the open-source Frappe Books project.
+Anyone who receives the app can ask for its source code.
