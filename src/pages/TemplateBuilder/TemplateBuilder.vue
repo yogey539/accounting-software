@@ -28,6 +28,14 @@
       >
         <feather-icon name="edit" class="w-4 h-4" />
       </Button>
+      <template v-if="doc?.inserted && !doc.dirty">
+        <Badge v-if="isDefaultTemplate" color="green" class="text-sm">
+          {{ t`Default` }}
+        </Badge>
+        <Button v-else @click="setAsDefault()">
+          {{ t`Set as Default` }}
+        </Button>
+      </template>
       <DropdownWithActions v-if="actions.length" :actions="actions" />
       <Button v-if="doc?.canSave" type="primary" @click="sync()">
         {{ t`Save` }}
@@ -257,6 +265,7 @@ import { PrintTemplate } from 'models/baseModels/PrintTemplate';
 import { ModelNameEnum } from 'models/types';
 import { saveExportData } from 'reports/commonExporter';
 import { Field, TargetField } from 'schemas/types';
+import Badge from 'src/components/Badge.vue';
 import Button from 'src/components/Button.vue';
 import FormControl from 'src/components/Controls/FormControl.vue';
 import Link from 'src/components/Controls/Link.vue';
@@ -298,6 +307,7 @@ import TemplateEditor from './TemplateEditor.vue';
 export default defineComponent({
   components: {
     PageHeader,
+    Badge,
     Button,
     DropdownWithActions,
     PrintContainer,
@@ -342,6 +352,7 @@ export default defineComponent({
       templateChanged: false,
       showTypeModal: false,
       showSizeModal: false,
+      defaultVersion: 0,
       preEditMode: {
         scale: 0.6,
         showSidebar: true,
@@ -355,6 +366,7 @@ export default defineComponent({
       displayDoc: PrintTemplate | null;
       showTypeModal: boolean;
       showSizeModal: boolean;
+      defaultVersion: number;
       scale: number;
       panelWidth: number;
       templateChanged: boolean;
@@ -366,6 +378,11 @@ export default defineComponent({
     };
   },
   computed: {
+    isDefaultTemplate(): boolean {
+      // Defaults is not reactive; defaultVersion re-runs this after a change.
+      void this.defaultVersion;
+      return !!this.doc?.isDefault;
+    },
     canDisplayPreview(): boolean {
       if (!this.displayDoc || !this.values) {
         return false;
@@ -686,6 +703,24 @@ export default defineComponent({
 
       try {
         await doc.sync();
+      } catch (error) {
+        await handleErrorWithDialog(error, doc as Doc);
+      }
+    },
+    async setAsDefault() {
+      const doc = this.doc;
+      if (!doc) {
+        return;
+      }
+
+      try {
+        if (await doc.setAsDefault()) {
+          this.defaultVersion += 1;
+          showToast({
+            type: 'success',
+            message: this.t`${doc.name!} will be used first when printing.`,
+          });
+        }
       } catch (error) {
         await handleErrorWithDialog(error, doc as Doc);
       }

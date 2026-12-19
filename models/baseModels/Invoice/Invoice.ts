@@ -88,6 +88,7 @@ export abstract class Invoice extends Transactional {
   account?: string;
   currency?: string;
   priceList?: string;
+  category?: string;
   netTotal?: Money;
   grandTotal?: Money;
   baseGrandTotal?: Money;
@@ -1398,6 +1399,9 @@ export abstract class Invoice extends Transactional {
       return defaults?.purchaseInvoiceTerms ?? '';
     },
     date: () => new Date(),
+    category: (doc) =>
+      (doc.fyo.singles.Defaults?.defaultCategory as string | undefined) ??
+      null,
   };
 
   static filters: FiltersMap = {

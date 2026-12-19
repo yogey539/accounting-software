@@ -195,6 +195,7 @@ function getListViewList(fyo: Fyo): SearchItem[] {
     ModelNameEnum.SalesInvoice,
     ModelNameEnum.Tax,
     ModelNameEnum.UOM,
+    ModelNameEnum.Category,
     ModelNameEnum.Address,
     ModelNameEnum.AccountingLedgerEntry,
     ModelNameEnum.Currency,

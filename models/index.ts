@@ -32,6 +32,7 @@ import { SalesQuote } from './baseModels/SalesQuote/SalesQuote';
 import { SalesQuoteItem } from './baseModels/SalesQuoteItem/SalesQuoteItem';
 import { SetupWizard } from './baseModels/SetupWizard/SetupWizard';
 import { ItemGroup } from './baseModels/ItemGroup/ItemGroup';
+import { Category } from './baseModels/Category/Category';
 import { Tax } from './baseModels/Tax/Tax';
 import { TaxSummary } from './baseModels/TaxSummary/TaxSummary';
 import { Batch } from './inventory/Batch';
@@ -68,6 +69,7 @@ export const models = {
   Defaults,
   Item,
   ItemGroup,
+  Category,
   ItemEnquiry,
   JournalEntry,
   JournalEntryAccount,

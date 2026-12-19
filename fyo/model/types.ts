@@ -111,6 +111,8 @@ export type ListViewColumn = string | ColumnConfig;
 export interface ListViewSettings {
   formRoute?: (name: string) => RouteLocationRaw;
   columns?: ListViewColumn[];
+  /** Sort order for the list, ascending; defaults to newest first. */
+  orderBy?: string[];
 }
 
 export interface TreeViewSettings {

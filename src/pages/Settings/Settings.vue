@@ -22,6 +22,8 @@
 
       <!-- Security: PIN lock (stored on this computer, not in the shop) -->
       <SecuritySettings v-if="activeTab === securityTab" />
+      <!-- Text size: stored on this computer, applies to the whole app -->
+      <TextSizeSettings v-else-if="activeTab === textSizeTab" />
       <div
         v-else-if="activeTab === helpTab"
         class="p-4 max-w-2xl flex flex-col gap-4"
@@ -114,6 +116,7 @@ import CommonFormSection from '../CommonForm/CommonFormSection.vue';
 import HelpCenter from 'src/components/HelpCenter.vue';
 import LicenseCard from 'src/components/LicenseCard.vue';
 import SecuritySettings from 'src/components/SecuritySettings.vue';
+import TextSizeSettings from 'src/components/TextSizeSettings.vue';
 
 const COMPONENT_NAME = 'Settings';
 
@@ -124,6 +127,7 @@ export default defineComponent({
     FormHeader,
     CommonFormSection,
     SecuritySettings,
+    TextSizeSettings,
     HelpCenter,
     LicenseCard,
   },
@@ -140,12 +144,14 @@ export default defineComponent({
       errors: {},
       activeTab: ModelNameEnum.AccountingSettings,
       securityTab: 'Security',
+      textSizeTab: 'TextSize',
       helpTab: 'Help',
       groupedFields: null,
     } as {
       errors: Record<string, string>;
       activeTab: string;
       securityTab: string;
+      textSizeTab: string;
       helpTab: string;
       groupedFields: null | UIGroupedFields;
     };
@@ -180,6 +186,7 @@ export default defineComponent({
         [ModelNameEnum.ERPNextSyncSettings]: this.t`ERPNext Sync`,
         [ModelNameEnum.SystemSettings]: this.t`System`,
         Security: this.t`Security`,
+        TextSize: this.t`Text size`,
         Help: this.t`Help Center`,
       };
     },
@@ -219,6 +226,7 @@ export default defineComponent({
     tabKeys(): string[] {
       return [
         ...(this.groupedFields?.keys() ?? []),
+        this.textSizeTab,
         this.securityTab,
         this.helpTab,
       ];
@@ -227,6 +235,7 @@ export default defineComponent({
       if (
         !this.groupedFields ||
         this.activeTab === this.securityTab ||
+        this.activeTab === this.textSizeTab ||
         this.activeTab === this.helpTab
       ) {
         return new Map();

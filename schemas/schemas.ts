@@ -82,6 +82,7 @@ import ERPNextSyncQueue from './app/ERPNextSyncQueue.json';
 import FetchFromERPNextQueue from './app/FetchFromERPNextQueue.json';
 import IntegrationErrorLog from './app/IntegrationErrorLog.json';
 import ItemGroup from './app/ItemGroup.json';
+import Category from './app/Category.json';
 import { Schema, SchemaStub } from './types';
 import ItemEnquiry from './app/ItemEnquiry.json';
 
@@ -121,6 +122,7 @@ export const appSchemas: Schema[] | SchemaStub[] = [
   Lead as Schema,
   Address as Schema,
   ItemGroup as Schema,
+  Category as Schema,
   Item as Schema,
   UOM as Schema,
   UOMConversionItem as Schema,

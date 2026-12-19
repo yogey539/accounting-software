@@ -80,7 +80,8 @@ input[type='number']::-webkit-inner-spin-button {
 
 :root {
   --w-form: 600px;
-  --w-app: 1200px;
+  /* Never wider than the window, so bigger text sizes (page zoom) still fit */
+  --w-app: min(1200px, 100vw);
   --w-sidebar: 14rem;
   --w-desk: calc(100vw - var(--w-sidebar));
   --w-desk-fixed: calc(var(--w-app) - var(--w-sidebar));
@@ -146,6 +147,14 @@ input[type='number']::-webkit-inner-spin-button {
 
 .h-row-largest {
   height: var(--h-row-largest);
+}
+
+.min-h-row-mid {
+  min-height: var(--h-row-mid);
+}
+
+.min-h-row-largest {
+  min-height: var(--h-row-largest);
 }
 
 .w-sidebar {

@@ -1,0 +1,25 @@
+{
+  "name": "Category",
+  "label": "Category",
+  "isSingle": false,
+  "naming": "manual",
+  "fields": [
+    {
+      "fieldname": "name",
+      "label": "Category Name",
+      "fieldtype": "Data",
+      "placeholder": "Category Name",
+      "section": "Default",
+      "required": true
+    },
+    {
+      "fieldname": "isDefault",
+      "label": "Default",
+      "fieldtype": "Check",
+      "default": false,
+      "section": "Default"
+    }
+  ],
+  "quickEditFields": ["isDefault"],
+  "keywordFields": ["name"]
+}

@@ -47,6 +47,15 @@
       "section": "Default"
     },
     {
+      "fieldname": "category",
+      "label": "Category",
+      "fieldtype": "Link",
+      "target": "Category",
+      "create": true,
+      "placeholder": "Category",
+      "section": "Default"
+    },
+    {
       "abstract": true,
       "fieldname": "items",
       "section": "Items"

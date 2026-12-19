@@ -52,6 +52,7 @@ export class Defaults extends Doc {
   returnButtonColour?: string;
   payButtonColour?: string;
   payAndPrintButtonColour?: string;
+  defaultCategory?: string;
 
   static commonFilters = {
     // Auto Payments

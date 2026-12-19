@@ -8,21 +8,32 @@ export async function printHtmlDocument(
   app: App,
   width: number,
   height: number
-): Promise<boolean> {
+): Promise<{ success: boolean; reason?: string }> {
   const tempRoot = app.getPath('temp');
   const tempFile = path.join(tempRoot, `temp-print.html`);
   await fs.writeFile(tempFile, html, { encoding: 'utf-8' });
 
   const printWindow = await getInitializedPrintWindow(tempFile, width, height);
 
-  const success = await new Promise<boolean>((resolve) => {
-    printWindow.webContents.print(
-      { silent: false, printBackground: true },
-      (success) => resolve(success)
-    );
-  });
+  // With no printer set up, Electron fails at once and shows no dialog, so
+  // say why instead of a bare "Print Failed".
+  const printers = await printWindow.webContents.getPrintersAsync();
+  if (!printers.length) {
+    printWindow.close();
+    await fs.unlink(tempFile);
+    return { success: false, reason: 'no-printer' };
+  }
+
+  const result = await new Promise<{ success: boolean; reason?: string }>(
+    (resolve) => {
+      printWindow.webContents.print(
+        { silent: false, printBackground: true },
+        (success, reason) => resolve({ success, reason })
+      );
+    }
+  );
 
   printWindow.close();
   await fs.unlink(tempFile);
-  return success;
+  return result;
 }

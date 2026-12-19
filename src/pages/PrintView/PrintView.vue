@@ -62,8 +62,9 @@ import { fyo } from 'src/initFyo';
 import { getPrintTemplatePropValues } from 'src/utils/printTemplates';
 import { showSidebar } from 'src/utils/refs';
 import { PrintValues } from 'src/utils/types';
+import { shortcutsKey } from 'src/utils/injectionKeys';
 import { getFormRoute, openSettings, routeTo } from 'src/utils/ui';
-import { defineComponent } from 'vue';
+import { defineComponent, inject } from 'vue';
 import PrintContainer from '../TemplateBuilder/PrintContainer.vue';
 
 export default defineComponent({
@@ -78,6 +79,9 @@ export default defineComponent({
   props: {
     schemaName: { type: String, required: true },
     name: { type: String, required: true },
+  },
+  setup() {
+    return { shortcuts: inject(shortcutsKey) };
   },
   data() {
     return {
@@ -188,11 +192,14 @@ export default defineComponent({
   },
   async activated() {
     await this.initialize();
+    // Cmd/Ctrl+P prints the bill, like in a browser.
+    this.shortcuts?.pmod.set('PrintView', ['KeyP'], () => this.savePDF(true));
   },
   unmounted() {
     this.reset();
   },
   deactivated() {
+    this.shortcuts?.delete('PrintView');
     this.reset();
   },
   methods: {
@@ -245,6 +252,8 @@ export default defineComponent({
     async setTemplateList(): Promise<void> {
       const list = (await this.fyo.db.getAllRaw(ModelNameEnum.PrintTemplate, {
         filters: { type: this.schemaName },
+        orderBy: 'name',
+        order: 'asc',
       })) as { name: string }[];
 
       this.templateList = list.map(({ name }) => name);

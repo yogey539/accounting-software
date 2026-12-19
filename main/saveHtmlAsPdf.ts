@@ -44,8 +44,11 @@ export async function getInitializedPrintWindow(
     width: Math.floor(width * 28.333333), // pixels
     height: Math.floor(height * 28.333333), // pixels
     show: false,
+    // Bills always print at true size, whatever text size the app uses
+    webPreferences: { zoomFactor: 1 },
   });
 
   await printWindow.loadFile(printFilePath);
+  printWindow.webContents.setZoomFactor(1);
   return printWindow;
 }

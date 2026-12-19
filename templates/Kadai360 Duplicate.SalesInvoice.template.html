@@ -1,0 +1,131 @@
+<main class="bg-white" style="color:#000;font-size:14px;line-height:1.3;font-family:'Times New Roman',Times,serif">
+<!-- R = item rows per A4 page; pg = number of pages. Heading repeats on every page, totals only on the last. -->
+<template v-for="R in [15]" :key="R">
+<template v-for="pg in [Math.max(1, Math.ceil(doc.items.length / R))]" :key="pg">
+<div v-for="p in pg" :key="p" :style="{ height: '29.4cm', padding: '0.6cm 1cm 0.2cm', display: 'flex', flexDirection: 'column', overflow: 'hidden', breakAfter: p < pg ? 'page' : 'auto', pageBreakAfter: p < pg ? 'always' : 'auto' }">
+<div style="text-align:right;font-weight:bold;margin-bottom:2px;height:18px">Duplicate for Recipient</div>
+<div style="border:1px solid #000;flex:1;min-height:0;display:flex;flex-direction:column">
+
+  <!-- Heading -->
+  <div style="display:flex;align-items:center;border-bottom:1px solid #000;padding:8px 10px;flex-shrink:0">
+    <div style="width:22%"><img v-if="print.logo" :src="print.logo" style="max-height:105px;max-width:100%;object-fit:contain" /></div>
+    <div style="width:43%;text-align:center;font-family:Arial,Helvetica,sans-serif">
+      <div style="font-weight:bold;text-decoration:underline;text-transform:uppercase">{{ doc.entryType === 'SalesInvoice' && print.gstin ? 'TAX INVOICE' : doc.entryLabel }}</div>
+      <div style="font-weight:bold;font-size:27px;line-height:1.3">{{ print.companyName }}</div>
+      <div style="font-weight:bold;text-transform:uppercase" v-if="print.address">
+        <div>{{ print.links.address.addressLine1 }}</div>
+        <div v-if="print.links.address.addressLine2">{{ print.links.address.addressLine2 }}</div>
+        <div>{{ print.links.address.city }} - {{ print.links.address.postalCode }}</div>
+      </div>
+    </div>
+    <div style="width:35%;text-align:right;font-weight:bold;font-size:13px;font-family:Arial,Helvetica,sans-serif">
+      <div v-for="ph in (print.phone || '').split('/').filter(Boolean)" :key="ph">PHONE NO : {{ ph.trim() }}</div>
+      <div style="margin-top:14px" v-if="print.gstin">GSTIN NO : {{ print.gstin }}</div>
+      <div v-if="print.gstin">STATE CODE : {{ print.gstin.slice(0, 2) }}</div>
+    </div>
+  </div>
+
+  <!-- Customer and bill number -->
+  <div style="display:flex;border-bottom:1px solid #000;flex-shrink:0;height:3.9cm;overflow:hidden">
+    <div style="width:58%;border-right:1px solid #000;padding:6px 10px;display:flex">
+      <div style="width:38px">{{ doc.entryType === 'PurchaseInvoice' ? 'From,' : 'To,' }}</div>
+      <div>
+        <div style="font-weight:bold;text-transform:uppercase"><span style="text-transform:none">M/s.</span> {{ (doc.party || '').replace(/^m\/s\.?\s*/i, '') }}</div>
+        <template v-if="doc.links.party.links?.address">
+          <div>{{ doc.links.party.links.address.addressLine1 }}</div>
+          <div>{{ doc.links.party.links.address.addressLine2 }}</div>
+          <div>{{ doc.links.party.links.address.city }} - {{ doc.links.party.links.address.postalCode }}</div>
+        </template>
+        <div v-if="doc.links.party.gstin">GSTIN : {{ doc.links.party.gstin }}</div>
+        <div v-if="doc.links.party.gstin">State Code : {{ doc.links.party.gstin.slice(0, 2) }}</div>
+        <div v-if="doc.links.party.phone">Ph : {{ doc.links.party.phone }}</div>
+      </div>
+    </div>
+    <div style="width:42%;padding:6px 10px">
+      <div style="display:flex;font-weight:bold"><div style="width:115px">{{ doc.entryType === 'SalesInvoice' ? 'INVOICE No.' : 'No.' }}</div><div>: {{ doc.name }}</div></div>
+      <div style="display:flex;font-weight:bold"><div style="width:115px">{{ doc.entryType === 'SalesInvoice' ? 'INVOICE DATE' : 'DATE' }}</div><div>: {{ new Date(doc.date).toLocaleDateString('en-GB') }}</div></div>
+      <div style="display:flex" v-if="doc.transport !== undefined"><div style="width:115px">Order No</div><div>: {{ doc.orderNo }}</div></div>
+      <div style="display:flex" v-if="doc.transport !== undefined"><div style="width:115px">Order Date</div><div>: {{ doc.orderDate }}</div></div>
+      <div style="display:flex" v-if="doc.transport !== undefined"><div style="width:115px">Booked By</div><div>: {{ doc.bookedBy }}</div></div>
+    </div>
+  </div>
+
+  <!-- Transport -->
+  <div style="display:flex;border-bottom:1px solid #000;padding:6px 10px;flex-shrink:0" v-if="doc.transport !== undefined">
+    <div style="width:42%">
+      <div style="display:flex"><div style="width:85px">Bale Nos</div><div>: {{ doc.baleNos }}</div></div>
+      <div style="display:flex"><div style="width:85px">Transport</div><div>: {{ doc.transport }}</div></div>
+      <div style="display:flex"><div style="width:85px">Place</div><div>: {{ doc.place }}</div></div>
+    </div>
+    <div style="width:33%">
+      <div style="display:flex"><div style="width:85px">L/R No.</div><div>: {{ doc.lrNo }}</div></div>
+      <div style="display:flex"><div style="width:85px">L/R Date</div><div>: {{ doc.lrDate }}</div></div>
+      <div style="display:flex"><div style="width:85px">Total Bale</div><div>: {{ doc.totalBale }}</div></div>
+    </div>
+    <div style="width:25%">
+      <div style="display:flex"><div style="width:60px">Weight</div><div>: {{ doc.weight }}</div></div>
+      <div style="display:flex"><div style="width:60px">Freight</div><div>: {{ doc.freight }}</div></div>
+      <div style="display:flex"><div style="width:60px">Mode</div><div>: {{ doc.mode }}</div></div>
+    </div>
+  </div>
+
+  <!-- Items: R fixed-height rows per page; long names wrap to at most 2 lines -->
+  <table style="width:100%;border-collapse:collapse;table-layout:fixed;flex:1;height:1px;font-size:14px;line-height:1.3">
+    <colgroup><col style="width:6%" /><col style="width:11%" /><col style="width:37%" /><col style="width:11%" /><col style="width:7%" /><col style="width:8%" /><col style="width:9%" /><col style="width:11%" /></colgroup>
+    <tr style="font-weight:bold;text-align:center;height:32px">
+      <td v-for="(h, i) in ['S.No.', 'Design No', 'Description of Goods', 'HSN', 'Pcs', 'Meters', 'Rate', 'Amount']" :key="h" :style="{ borderBottom: '1px solid #000', borderRight: i < 7 ? '1px solid #000' : '' }">{{ h }}</td>
+    </tr>
+    <tr v-for="(row, i) in doc.items.slice((p - 1) * R, p * R)" :key="i" style="height:26px;vertical-align:middle">
+      <td style="border-right:1px solid #000;padding:2px 6px">{{ (p - 1) * R + i + 1 }}</td>
+      <td style="border-right:1px solid #000;padding:2px 6px;white-space:nowrap;overflow:hidden">{{ row.itemCode }}</td>
+      <td style="border-right:1px solid #000;padding:1px 6px"><div style="font-weight:bold;text-transform:uppercase;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:12px;max-height:24px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">{{ row.item }}</div></td>
+      <td style="border-right:1px solid #000;padding:2px 6px;text-align:center">{{ row.hsnCode }}</td>
+      <td style="border-right:1px solid #000;padding:2px 6px;text-align:right;font-weight:bold">{{ parseFloat((row.quantity || '0').replace(/,/g, '')) }}</td>
+      <td style="border-right:1px solid #000;padding:2px 6px;text-align:right">{{ (row.description.match(/^([\d.]+) ?m\b/) || [])[1] }}</td>
+      <td style="border-right:1px solid #000;padding:2px 6px;text-align:right">{{ (row.rate || '0').replace(/[^0-9.\-]/g, '') }}</td>
+      <td style="padding:2px 6px;text-align:right">{{ (row.amount || '0').replace(/[^0-9.\-]/g, '') }}</td>
+    </tr>
+    <tr><td v-for="i in 8" :key="i" :style="{ borderRight: i < 8 ? '1px solid #000' : '' }"></td></tr>
+    <tr v-if="p < pg" style="height:26px;font-weight:bold">
+      <td colspan="8" style="border-top:1px solid #000;text-align:center;font-style:italic">Continued on next page…</td>
+    </tr>
+    <tr v-else style="height:26px;font-weight:bold">
+      <td colspan="4" style="border-top:1px solid #000;border-right:1px solid #000;text-align:center">Gross Total</td>
+      <td style="border-top:1px solid #000;border-right:1px solid #000;text-align:right;padding:0 6px">{{ doc.items.reduce((s, r) => s + parseFloat((r.quantity || '0').replace(/,/g, '')), 0) }}</td>
+      <td colspan="2" style="border-top:1px solid #000;border-right:1px solid #000"></td>
+      <td style="border-top:1px solid #000;text-align:right;padding:0 6px">{{ (doc.netTotal || '0').replace(/[^0-9.\-]/g, '') }}</td>
+    </tr>
+  </table>
+
+  <template v-if="p === pg">
+  <!-- Words, terms and totals -->
+  <div style="display:flex;border-top:1px solid #000;flex-shrink:0">
+    <div style="width:60%;border-right:1px solid #000">
+      <div style="padding:4px 10px 8px;border-bottom:1px solid #000"><b>Rupees:</b><div style="text-transform:capitalize">{{ doc.grandTotalInWords }}</div></div>
+      <div style="padding:6px 10px;font-size:12px">
+        <div style="font-weight:bold;text-decoration:underline">Terms &amp; Conditions :</div>
+        <div style="white-space:pre-line">{{ print.displaytermsandconditions ? print.termsAndConditions : '' }}</div>
+      </div>
+    </div>
+    <div style="width:40%;padding:10px 8px">
+      <div style="display:flex;justify-content:space-between"><div>SUB TOTAL</div><div>{{ (doc.netTotal || '0').replace(/[^0-9.\-]/g, '') }}</div></div>
+      <div style="display:flex;justify-content:space-between" v-if="doc.totalDiscount"><div>Less : Discount</div><div>{{ doc.totalDiscount.replace(/[^0-9.\-]/g, '') }}</div></div>
+      <div style="display:flex;justify-content:space-between" v-for="tax in doc.taxes" :key="tax.account"><div>Add : {{ tax.account }} {{ parseFloat(tax.rate) }}%</div><div>{{ (tax.amount || '0').replace(/[^0-9.\-]/g, '') }}</div></div>
+    </div>
+  </div>
+
+  <!-- Bank, net total and signature -->
+  <div style="display:flex;border-top:1px solid #000;height:2.8cm;flex-shrink:0">
+    <div style="width:60%;border-right:1px solid #000;padding:8px 10px;font-weight:bold;white-space:pre-line;font-family:Arial,Helvetica,sans-serif">{{ doc.terms }}</div>
+    <div style="width:40%;display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #000;padding:6px 8px;font-weight:bold;font-size:15px"><div>NET TOTAL</div><div>{{ (doc.grandTotal || '0').replace(/[^0-9.,\-]/g, '') }}</div></div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:6px;font-weight:bold;font-size:12px"><div>For {{ print.companyName }}</div><div>Authorised Signature</div></div>
+    </div>
+  </div>
+  </template>
+</div>
+<div style="height:16px;text-align:center;font-size:12px;margin-top:2px">{{ pg > 1 ? `Page ${p} of ${pg}` : '' }}</div>
+</div>
+</template>
+</template>
+</main>

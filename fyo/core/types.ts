@@ -43,6 +43,7 @@ export type ConfigMap = {
   activationKey?: string;
   activationLastSeen?: number;
   language: string 
+  textSize?: string;
   deviceId: string
 };
 

@@ -4,6 +4,7 @@ import { LedgerPosting } from 'models/Transactional/LedgerPosting';
 import { ModelNameEnum } from 'models/types';
 import {
   getAddedLPWithGrandTotal,
+  getPartyWithCategoryColumn,
   getInvoiceActions,
   getReturnLoyaltyPoints,
   getTransactionStatusColumn,
@@ -161,7 +162,7 @@ export class SalesInvoice extends Invoice {
       columns: [
         'name',
         getTransactionStatusColumn(),
-        'party',
+        getPartyWithCategoryColumn(t`Customer`),
         'date',
         'baseGrandTotal',
         'outstandingAmount',

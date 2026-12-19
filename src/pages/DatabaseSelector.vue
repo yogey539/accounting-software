@@ -66,6 +66,33 @@
         </div>
       </div>
 
+      <!-- Import Shop Data (Amber Icon) -->
+      <div
+        data-testid="import-shop-data"
+        class="px-4 h-row-largest flex flex-row items-center gap-4 p-2"
+        :class="
+          creatingDemo
+            ? ''
+            : 'hover:bg-gray-50 dark:hover:bg-gray-890 cursor-pointer'
+        "
+        @click="importShopData"
+      >
+        <div class="w-8 h-8 rounded-full bg-yellow-500 relative flex-center">
+          <feather-icon
+            name="file-text"
+            class="w-4 h-4 text-white dark:text-gray-900"
+          />
+        </div>
+        <div>
+          <p class="font-medium dark:text-gray-200">
+            {{ t`Import Shop Data` }}
+          </p>
+          <p class="text-sm text-gray-600 dark:text-gray-400">
+            {{ t`Make a new shop from a file that has all its details` }}
+          </p>
+        </div>
+      </div>
+
       <!-- Existing File (Green Icon) -->
       <div
         class="px-4 h-row-largest flex flex-row items-center gap-4 p-2"
@@ -138,7 +165,7 @@
       <hr class="dark:border-gray-800" />
 
       <!-- File List -->
-      <div class="overflow-y-auto" style="max-height: 340px">
+      <div class="overflow-y-auto" style="max-height: 270px">
         <div
           v-for="(file, i) in files"
           :key="file.dbPath"
@@ -372,6 +399,15 @@
       </div>
     </Modal>
 
+    <!-- Import Shop Data -->
+    <ImportShopModal
+      :open="showImport"
+      :shop-names="(files ?? []).map((f) => f.companyName)"
+      @close="showImport = false"
+      @failed="setFiles"
+      @created="shopImported"
+    />
+
     <!-- Help Center -->
     <Modal :open-modal="showHelp" @closemodal="showHelp = false">
       <div class="w-form p-6">
@@ -397,6 +433,7 @@ import FeatherIcon from 'src/components/FeatherIcon.vue';
 import Loading from 'src/components/Loading.vue';
 import Modal from 'src/components/Modal.vue';
 import HelpCenter from 'src/components/HelpCenter.vue';
+import ImportShopModal from 'src/components/ImportShopModal.vue';
 import { fyo } from 'src/initFyo';
 import { showDialog, showToast } from 'src/utils/interactive';
 import { updateConfigFiles } from 'src/utils/misc';
@@ -414,11 +451,13 @@ export default defineComponent({
     Modal,
     Button,
     HelpCenter,
+    ImportShopModal,
   },
   emits: ['file-selected', 'new-database'],
   data() {
     return {
       showHelp: false,
+      showImport: false,
       openModal: false,
       baseCount: 100,
       creationMessage: '',
@@ -429,6 +468,7 @@ export default defineComponent({
       deletedShops: [],
     } as {
       showHelp: boolean;
+      showImport: boolean;
       openModal: boolean;
       baseCount: number;
       creationMessage: string;
@@ -558,6 +598,15 @@ export default defineComponent({
 
       this.$emit('new-database');
     },
+    importShopData() {
+      if (!this.creatingDemo) {
+        this.showImport = true;
+      }
+    },
+    shopImported(filePath: string) {
+      this.showImport = false;
+      this.emitFileSelected(filePath);
+    },
     async existingDatabase() {
       if (this.creatingDemo) {
         return;
@@ -573,7 +622,7 @@ export default defineComponent({
       const name = selected
         .split(/[\\/]/)
         .pop()
-        ?.replace(/\.(books\.)?db$/, '');
+        ?.replace(/\.((books\.)?db|kadai)$/, '');
       const { data, error } = await ipc.importShop(selected, name || 'shop');
       if (error || typeof data !== 'string') {
         await showDialog({

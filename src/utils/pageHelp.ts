@@ -365,6 +365,22 @@ function getSchemaHelp(
         icon: 'tag',
         about: t`A coupon code is a code the customer can use to get a discount on a bill.`,
       };
+    case ModelNameEnum.Category:
+      return {
+        title: t`Category`,
+        icon: 'tag',
+        about: t`A category groups your bills, for example Retail, Wholesale or Online. Every bill can have one category. It is optional.`,
+        steps: [
+          t`Press "+ New" at the top right.`,
+          t`Type the category name.`,
+          t`Tick "Default" if most of your bills are in this category. New bills will pick it by themselves.`,
+          t`Press "Save".`,
+        ],
+        tips: [
+          t`Only one category can be Default. When you tick a new one, the old one is unticked.`,
+          t`You can still change or clear the category on any bill.`,
+        ],
+      };
     case ModelNameEnum.PriceList:
       return {
         title: t`Price List`,

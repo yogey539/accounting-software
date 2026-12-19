@@ -145,6 +145,8 @@
     <div class="window-no-drag flex flex-col gap-2 py-2 px-4">
       <!-- Language (Tamil / English), set once so kept at the bottom -->
       <LanguageSwitch />
+      <!-- Text size for the whole app, for people who find the words small -->
+      <TextSizeSwitch />
       <button
         class="
           flex
@@ -219,6 +221,7 @@ import { defineComponent, inject } from 'vue';
 import router from '../router';
 import AppLogo from './AppLogo.vue';
 import LanguageSwitch from './LanguageSwitch.vue';
+import TextSizeSwitch from './TextSizeSwitch.vue';
 import Modal from './Modal.vue';
 import ShortcutsHelper from './ShortcutsHelper.vue';
 
@@ -228,6 +231,7 @@ export default defineComponent({
   components: {
     AppLogo,
     LanguageSwitch,
+    TextSizeSwitch,
     Modal,
     ShortcutsHelper,
   },
@@ -282,40 +286,29 @@ export default defineComponent({
     routeTo,
     toggleSidebar,
     setActiveGroup() {
-      const { fullPath } = this.$router.currentRoute.value;
-      const fallBackGroup = this.activeGroup;
+      // route.path is decoded ("Purchase Items"), fullPath is not
+      // ("Purchase%20Items"), so match item routes against the path.
+      const { path } = this.$router.currentRoute.value;
+      const findGroup = (matches: (route: string) => boolean) =>
+        this.groups.find(
+          (g) => matches(g.route) || g.items?.some(({ route }) => matches(route))
+        );
+
+      const byRoute =
+        findGroup((route) => route === path) ??
+        findGroup((route) => route !== '/' && path.startsWith(route));
+
+      // An open entry (eg. /edit/SalesInvoice/..) belongs to the group
+      // whose list shows that kind of entry
+      const schemaName = this.$route.params?.schemaName;
+      const bySchema = schemaName
+        ? this.groups.find((g) =>
+            g.items?.some((i) => i.schemaName === schemaName)
+          )
+        : undefined;
+
       this.activeGroup =
-        this.groups.find((g) => {
-          if (fullPath.startsWith(g.route) && g.route !== '/') {
-            return true;
-          }
-
-          if (g.route === fullPath) {
-            return true;
-          }
-
-          if (g.items) {
-            let activeItem = g.items.filter(
-              ({ route }) => route === fullPath || fullPath.startsWith(route)
-            );
-
-            if (activeItem.length) {
-              return true;
-            }
-
-            // An open entry (eg. /edit/SalesInvoice/..) belongs to the group
-            // whose list shows that kind of entry
-            const schemaName = this.$route.params?.schemaName;
-            if (
-              schemaName &&
-              g.items.some((i) => i.schemaName === schemaName)
-            ) {
-              return true;
-            }
-          }
-        }) ??
-        fallBackGroup ??
-        this.groups[0];
+        byRoute ?? bySchema ?? this.activeGroup ?? this.groups[0];
     },
     menuIcon(key: string): { name: string; bg: string; fg: string } {
       const map: Record<string, [string, string, string]> = {

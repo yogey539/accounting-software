@@ -467,10 +467,20 @@ export async function getPathAndMakePDF(
     }
   } else {
     const html = constructPrintDocument(innerHTML);
-    const success = await ipc.printDocument(html, width, height);
+    const { success, reason } = await ipc.printDocument(html, width, height);
     if (success) {
       showToast({ message: t`Print Successful`, type: 'success' });
-    } else {
+    } else if (reason === 'no-printer') {
+      showToast({
+        message: t`No printer is set up on this computer. Add one in System Settings, or save the bill as PDF.`,
+        type: 'error',
+        duration: 'very_long',
+        actionText: t`Save as PDF`,
+        action: () => {
+          void getPathAndMakePDF(name, innerHTML, width, height);
+        },
+      });
+    } else if (reason !== 'cancelled') {
       showToast({ message: t`Print Failed`, type: 'error' });
     }
   }
@@ -578,7 +588,76 @@ export async function updatePrintTemplates(fyo: Fyo) {
     await doc.set(updateData);
     await doc.sync();
   }
+
+  await removeStalePrintTemplates(fyo, templateFiles, existingTemplates);
   fyo.store.skipTelemetryLogging = isLogging;
+}
+
+/**
+ * Built-in templates whose file was removed from templates/ stay in a
+ * shop's DB unless deleted here, and keep showing in the Print View list.
+ * Custom templates the user made are never touched.
+ */
+async function removeStalePrintTemplates(
+  fyo: Fyo,
+  templateFiles: TemplateFile[],
+  existingTemplates: { name: string }[]
+) {
+  if (!templateFiles.length) {
+    return;
+  }
+
+  const fileNames = new Set(
+    templateFiles.flatMap(({ file }) =>
+      getNameAndTypeFromTemplateFile(file, fyo).map(({ name }) => name)
+    )
+  );
+
+  const stale = existingTemplates
+    .map(({ name }) => name)
+    .filter((name) => !fileNames.has(name));
+  if (!stale.length) {
+    return;
+  }
+
+  // Point any default that used a removed template back to a built-in one.
+  const defaults = fyo.singles.Defaults;
+  if (defaults) {
+    let changed = false;
+    for (const field of defaults.schema.fields) {
+      if (field.fieldtype !== FieldTypeEnum.Link) {
+        continue;
+      }
+
+      if ((field as TargetField).target !== ModelNameEnum.PrintTemplate) {
+        continue;
+      }
+
+      const value = defaults.get(field.fieldname) as string | undefined;
+      if (!value || !stale.includes(value)) {
+        continue;
+      }
+
+      const fallback =
+        typeof field.default === 'string' && fileNames.has(field.default)
+          ? field.default
+          : null;
+      await defaults.set(field.fieldname, fallback);
+      changed = true;
+    }
+
+    if (changed) {
+      await defaults.sync();
+    }
+  }
+
+  for (const name of stale) {
+    try {
+      await fyo.db.delete(ModelNameEnum.PrintTemplate, name);
+    } catch {
+      // Leave it if it can't be removed; it is only a list entry.
+    }
+  }
 }
 
 function getPrintTemplateUpdateList(

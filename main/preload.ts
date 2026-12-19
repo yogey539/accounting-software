@@ -4,13 +4,14 @@ import type {
   SaveDialogOptions,
   SaveDialogReturnValue,
 } from 'electron';
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webFrame } from 'electron';
 import type { BackupInfo, BackupKind } from './shopBackup';
 import type { ActivationState } from './activation';
 import type { LockState } from './shopLock';
 import type { DeletedShop } from './shopStorage';
 import type { ConfigMap } from 'fyo/core/types';
 import config from 'utils/config';
+import { getTextSizeFactor } from 'utils/textSize';
 import type { DatabaseMethod } from 'utils/db/types';
 import type { BackendResponse } from 'utils/ipc/types';
 import { IPC_ACTIONS, IPC_CHANNELS, IPC_MESSAGES } from 'utils/messages';
@@ -61,6 +62,11 @@ const ipc = {
         }
       );
     });
+  },
+
+  /** Text size for the whole app: zooms the page (see utils/textSize). */
+  setZoomFactor(factor: number) {
+    webFrame.setZoomFactor(factor);
   },
 
   closeWindow() {
@@ -160,13 +166,13 @@ const ipc = {
     html: string,
     width: number,
     height: number
-  ): Promise<boolean> {
+  ): Promise<{ success: boolean; reason?: string }> {
     return (await ipcRenderer.invoke(
       IPC_ACTIONS.PRINT_HTML_DOCUMENT,
       html,
       width,
       height
-    )) as boolean;
+    )) as { success: boolean; reason?: string };
   },
 
   async getDbList() {
@@ -467,6 +473,13 @@ const ipc = {
     },
   },
 } as const;
+
+// Apply the saved text size before the page draws, so it never flickers.
+try {
+  webFrame.setZoomFactor(getTextSizeFactor(config.get('textSize')));
+} catch {
+  // Keep normal size if the setting cannot be read
+}
 
 contextBridge.exposeInMainWorld('ipc', ipc);
 export type IPC = typeof ipc;

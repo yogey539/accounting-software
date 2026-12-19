@@ -22,6 +22,7 @@ export enum ModelNameEnum {
   Defaults = 'Defaults',
   Item = 'Item',
   ItemGroup = 'ItemGroup',
+  Category = 'Category',
   ItemEnquiry = 'ItemEnquiry',
   UOM = 'UOM',
   UOMConversionItem = 'UOMConversionItem',

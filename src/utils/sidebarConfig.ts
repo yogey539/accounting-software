@@ -290,6 +290,12 @@ function getCompleteSidebar(): SidebarConfig {
           filters: { for: 'Both' },
         },
         {
+          label: t`Category`,
+          name: 'category',
+          route: '/list/Category',
+          schemaName: 'Category',
+        },
+        {
           label: t`Price List`,
           name: 'price-list',
           route: '/list/PriceList',

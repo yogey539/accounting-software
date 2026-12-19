@@ -190,7 +190,7 @@
       "label": "POS Print Template",
       "fieldtype": "Link",
       "target": "PrintTemplate",
-      "default": "Business-POS - Sales Invoice",
+      "default": "Kadai360 - Sales Invoice",
       "section": "Print Templates"
     },
     {
@@ -556,6 +556,14 @@
           "value": "#9ca3af"
         }
       ],
+      "section": "Point of Sale"
+    },
+    {
+      "fieldname": "defaultCategory",
+      "label": "Default Category",
+      "fieldtype": "Link",
+      "target": "Category",
+      "hidden": true,
       "section": "Point of Sale"
     }
   ]

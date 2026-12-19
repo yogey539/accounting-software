@@ -1784,3 +1784,58 @@ export async function isLoyaltyProgramExpiredAndMaxed(
   const result = isExpired || isMaxed;
   return result;
 }
+
+/**
+ * Customer / supplier name in bill lists, with the bill's Category as a
+ * small coloured badge beside it (no separate Category column). Each
+ * category always gets the same colour (picked from its name), never one
+ * of the Status colours, so the two are not confused.
+ */
+const categoryBadgeColors = [
+  'blue',
+  'purple',
+  'teal',
+  'pink',
+  'indigo',
+  'yellow',
+];
+
+function escapeForTemplate(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/{/g, '&#123;')
+    .replace(/}/g, '&#125;');
+}
+
+export function getPartyWithCategoryColumn(label: string): ColumnConfig {
+  return {
+    label,
+    fieldname: 'party',
+    fieldtype: 'Link',
+    render(doc) {
+      const party = typeof doc.party === 'string' ? doc.party : '';
+      const category = typeof doc.category === 'string' ? doc.category : '';
+
+      let badge = '';
+      if (category) {
+        let hash = 0;
+        for (const ch of category) {
+          hash = (hash * 33 + ch.charCodeAt(0)) >>> 0;
+        }
+        const color = categoryBadgeColors[hash % categoryBadgeColors.length];
+        badge = `<Badge class="text-xs flex-shrink-0" color="${color}">${escapeForTemplate(
+          category
+        )}</Badge>`;
+      }
+
+      return {
+        template: `<div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0"><span class="break-words min-w-0">${escapeForTemplate(
+          party
+        )}</span>${badge}</div>`,
+      };
+    },
+  };
+}

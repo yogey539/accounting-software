@@ -20,9 +20,41 @@ export class PrintTemplate extends Doc {
     return super.canDelete;
   }
 
+  /** Defaults field that holds the default design for this type. */
+  static getDefaultsFieldname(type?: string): string | null {
+    if (!type) {
+      return null;
+    }
+
+    return type[0].toLowerCase() + type.slice(1) + 'PrintTemplate';
+  }
+
+  get isDefault(): boolean {
+    const fieldname = PrintTemplate.getDefaultsFieldname(this.type);
+    if (!fieldname || !this.name) {
+      return false;
+    }
+
+    return this.fyo.singles.Defaults?.get(fieldname) === this.name;
+  }
+
+  /** Makes this the design picked first when printing its type of entry. */
+  async setAsDefault() {
+    const fieldname = PrintTemplate.getDefaultsFieldname(this.type);
+    const defaults = this.fyo.singles.Defaults;
+    if (!fieldname || !defaults || !defaults.fieldMap[fieldname]) {
+      return false;
+    }
+
+    await defaults.setAndSync(fieldname, this.name);
+    return true;
+  }
+
   static getListViewSettings(fyo: Fyo): ListViewSettings {
     return {
       formRoute: (name) => `/template-builder/${name}`,
+      // Group the designs by type, so each type's designs sit together.
+      orderBy: ['type', 'name'],
       columns: [
         'name',
         {
@@ -31,6 +63,25 @@ export class PrintTemplate extends Doc {
           fieldname: 'type',
           display(value) {
             return fyo.schemaMap[value as string]?.label ?? '';
+          },
+        },
+        {
+          label: fyo.t`Default`,
+          fieldtype: 'Data',
+          fieldname: 'isDefault',
+          render(doc) {
+            const fieldname = PrintTemplate.getDefaultsFieldname(
+              doc.type as string
+            );
+            const isDefault =
+              !!fieldname &&
+              fyo.singles.Defaults?.get(fieldname) === doc.name;
+
+            return {
+              template: isDefault
+                ? `<Badge class="text-xs" color="green">${fyo.t`Default`}</Badge>`
+                : '<span></span>',
+            };
           },
         },
         'isCustom',

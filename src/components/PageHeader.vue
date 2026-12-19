@@ -6,7 +6,7 @@
         flex
         justify-between
         items-center
-        h-row-largest
+        min-h-row-largest
         flex-shrink-0
         bg-blue-100
         dark:bg-gray-875
@@ -56,9 +56,20 @@
         </div>
       </div>
 
-      <!-- Right (regular) Slot -->
+      <!-- Right (regular) Slot. Wraps to a second row when there is no
+           room (big text size), so no button is cut off. -->
       <div
-        class="flex items-stretch window-no-drag gap-2 ms-4 flex-shrink-0"
+        class="
+          flex flex-wrap
+          justify-end
+          items-stretch
+          content-center
+          window-no-drag
+          gap-2
+          ms-4
+          py-2
+          min-w-0
+        "
         :class="
           platform === 'Mac' && languageDirection === 'rtl' ? 'me-18' : ''
         "

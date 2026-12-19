@@ -1,6 +1,6 @@
 import { Attachment } from 'fyo/core/types';
 import { Doc } from 'fyo/model/doc';
-import { HiddenMap } from 'fyo/model/types';
+import { FormulaMap, HiddenMap } from 'fyo/model/types';
 
 export class PrintSettings extends Doc {
   logo?: Attachment;
@@ -17,6 +17,14 @@ export class PrintSettings extends Doc {
   termsAndConditions?: string;
   posPrintWidth?: number;
   amountInWords?: boolean;
+  formulas: FormulaMap = {
+    displayLogo: {
+      // Picking a logo is enough to have it printed on bills.
+      formula: () => !!this.logo || !!this.displayLogo,
+      dependsOn: ['logo'],
+    },
+  };
+
   override hidden: HiddenMap = {
     termsAndConditions: () => !this.displaytermsandconditions,
   };
